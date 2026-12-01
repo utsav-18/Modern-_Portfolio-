@@ -15,6 +15,7 @@
 }
 
 .hero-layout {
+  --hero-explore-height: 3.5rem;
   display: grid;
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
   align-items: center;
@@ -149,7 +150,7 @@
   display: inline-flex;
   align-items: center;
   gap: .56rem;
-  min-height: 3.5rem;
+  min-height: var(--hero-explore-height);
   color: var(--muted);
   font-size: .88rem;
   transition: color .2s;
@@ -183,6 +184,27 @@
 @keyframes hero-photo-parallax {
   from { transform: scale(1.025); }
   to { transform: translateY(.36rem) scale(1.055); }
+}
+
+@media (min-width: 821px) {
+  .hero-layout {
+    --hero-top-space: clamp(6.6rem, 13.6svh, 10rem);
+    --hero-footer-gap: clamp(1.4rem, 4.7svh, 2.7rem);
+    /* Leave room for the photo caption and the footer below the image. */
+    --hero-photo-height: max(15rem, calc(100svh - var(--hero-top-space) - var(--hero-footer-gap) - var(--hero-explore-height) - 2.25rem));
+    grid-template-rows: 1fr auto;
+    min-height: 100svh;
+    padding-top: var(--hero-top-space);
+  }
+
+  .hero-portrait { width: min(100%, 26.5rem, calc(var(--hero-photo-height) * .8)); }
+  .hero-footer { margin-top: var(--hero-footer-gap); }
+}
+
+@media (min-width: 821px) and (max-height: 700px) {
+  .hero-layout { --hero-footer-gap: clamp(.9rem, 4svh, 1.8rem); }
+  .hero-copy { padding-block: .35rem .65rem; }
+  .hero h1 { font-size: clamp(4rem, min(8.9vw, 16svh), 8rem); }
 }
 
 @media (max-width: 1100px) {
