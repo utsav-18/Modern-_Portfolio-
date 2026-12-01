@@ -1,50 +1,38 @@
-import type { Variants, Transition } from 'framer-motion';
+import gsap from 'gsap';
+import Lenis from 'lenis';
 
-// Framer Motion requires ease as a 4-tuple for cubic bezier, or a named string
-export const easeSmooth: [number, number, number, number] = [0.4, 0, 0.2, 1];
-export const easeSpring: [number, number, number, number] = [0.175, 0.885, 0.32, 1.275];
+export function startMotion(root: HTMLElement) {
+  const environment = gsap.matchMedia();
+  environment.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 761px)', () => {
+    // Wheel smoothing leaves native anchors, browser history, and focus handling intact.
+    const lenis = new Lenis({ autoRaf: true, smoothWheel: true, lerp: 0.16 });
 
-export const defaultTransition = (delay = 0): Transition => ({
-  duration: 0.7,
-  ease: easeSmooth,
-  delay,
-});
+    const elements = root.querySelectorAll<HTMLElement>('[data-magnetic], .work-preview');
+    const cleanup = Array.from(elements, (element) => {
+      const preview = element.classList.contains('work-preview');
+      const x = gsap.quickTo(element, preview ? 'rotationY' : 'x', { duration: 0.4 });
+      const y = gsap.quickTo(element, preview ? 'rotationX' : 'y', { duration: 0.4 });
+      const onMove = (event: PointerEvent) => {
+        if (event.pointerType !== 'mouse') return;
+        const box = element.getBoundingClientRect();
+        const horizontal = (event.clientX - box.left) / box.width - 0.5;
+        const vertical = (event.clientY - box.top) / box.height - 0.5;
+        x(horizontal * (preview ? 5 : 12));
+        y(vertical * (preview ? -5 : 8));
+      };
+      const onLeave = () => { x(0); y(0); };
+      element.addEventListener('pointermove', onMove, { passive: true });
+      element.addEventListener('pointerleave', onLeave);
+      return () => {
+        element.removeEventListener('pointermove', onMove);
+        element.removeEventListener('pointerleave', onLeave);
+      };
+    });
 
-/**
- * Staggered fade-up variants — use with `custom={index}` on motion elements.
- * Note: must be cast `as Variants` at call site if TS complains about the function form.
- */
-export const fadeUpVariants: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: ((i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.7,
-      ease: easeSmooth,
-      delay: i * 0.12,
-    } satisfies Transition,
-  })) as Variants['visible'],
-};
-
-export const fadeUpFast: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: ((i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: easeSmooth,
-      delay: i * 0.08,
-    } satisfies Transition,
-  })) as Variants['visible'],
-};
-
-export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.9 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.5, ease: easeSmooth },
-  },
-};
+    return () => {
+      lenis.destroy();
+      cleanup.forEach((remove) => remove());
+    };
+  });
+  return () => environment.revert();
+}

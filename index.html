@@ -1,38 +1,59 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#050508" />
-
-    <!-- SEO -->
-    <title>Utsav Raj — Full Stack Developer & Cloud Engineer</title>
-    <meta name="description" content="Utsav Raj is a B.Tech IT student specializing in Cloud Computing, Full Stack Development, Generative AI, and DevOps. Building scalable web apps and AI-powered products." />
-    <meta name="keywords" content="Utsav Raj, Full Stack Developer, Cloud Computing, React Developer, Node.js, Azure, OCI, Generative AI, Portfolio" />
+    <meta name="theme-color" content="#09080e" />
+    <title>Utsav Raj | Full Stack Developer &amp; Cloud Engineer</title>
+    <meta name="description" content="Explore Utsav Raj’s full-stack and cloud portfolio, from client websites and interactive applications to applied AI projects." />
     <meta name="author" content="Utsav Raj" />
-    <meta name="robots" content="index, follow" />
-
-    <!-- Open Graph -->
+    <link rel="canonical" href="https://modern-portfolio-theta-seven.vercel.app/" />
+    <link rel="preload" as="image" href="/hero-portrait-560.webp"
+      imagesrcset="/hero-portrait-400.webp 400w, /hero-portrait-560.webp 560w, /hero-portrait-680.webp 680w, /hero-portrait-840.webp 840w"
+      imagesizes="(max-width: 600px) 90vw, (max-width: 820px) 416px, (max-width: 1100px) 36vw, 424px" fetchpriority="high" />
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Utsav Raj — Full Stack Developer & Cloud Engineer" />
-    <meta property="og:description" content="Building scalable web applications, cloud solutions, and AI-powered products that solve real-world problems." />
-    <meta property="og:image" content="/og-image.jpg" />
-    <meta property="og:url" content="https://utsavraj.dev" />
-
-    <!-- Twitter Card -->
+    <meta property="og:title" content="Utsav Raj | Full Stack Developer &amp; Cloud Engineer" />
+    <meta property="og:description" content="Selected client work, full-stack applications, and cloud engineering projects by Utsav Raj." />
+    <meta property="og:url" content="https://modern-portfolio-theta-seven.vercel.app/" />
+    <meta property="og:image" content="https://modern-portfolio-theta-seven.vercel.app/social-preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Utsav Raj, Full Stack Developer and Cloud Engineer, in an outdoor portrait." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Utsav Raj — Full Stack Developer & Cloud Engineer" />
-    <meta name="twitter:description" content="Building scalable web applications, cloud solutions, and AI-powered products." />
-    <meta name="twitter:image" content="/og-image.jpg" />
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <meta name="twitter:title" content="Utsav Raj | Full Stack Developer &amp; Cloud Engineer" />
+    <meta name="twitter:description" content="Selected client work, full-stack applications, and cloud engineering projects by Utsav Raj." />
+    <meta name="twitter:image" content="https://modern-portfolio-theta-seven.vercel.app/social-preview.jpg" />
+    <meta name="twitter:image:alt" content="Utsav Raj, Full Stack Developer and Cloud Engineer, in an outdoor portrait." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Utsav Raj",
+        "jobTitle": "Full Stack Developer & Cloud Engineer",
+        "url": "https://modern-portfolio-theta-seven.vercel.app/",
+        "image": "https://modern-portfolio-theta-seven.vercel.app/portrait.webp",
+        "affiliation": { "@type": "CollegeOrUniversity", "name": "Alliance University" },
+        "sameAs": ["https://github.com/utsav-18", "https://www.linkedin.com/in/utsav-raj-324b2b2a2/"]
+      }
+    </script>
+    <script>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        try {
+          if (!localStorage.getItem('portfolio-visited')) {
+            localStorage.setItem('portfolio-visited', '1');
+            const page = document.documentElement;
+            page.dataset.boot = 'loading';
+            document.addEventListener('DOMContentLoaded', () => { page.dataset.boot = 'document'; }, { once: true });
+            window.addEventListener('load', () => { page.dataset.boot = 'ready'; }, { once: true });
+          }
+        } catch { /* The page still renders when session storage is blocked. */ }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--portfolio-content--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

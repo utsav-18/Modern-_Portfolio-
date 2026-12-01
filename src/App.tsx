@@ -1,116 +1,103 @@
-import { useState, useEffect, useRef } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import Lenis from 'lenis';
-
-// Layout
+﻿import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import LoadingScreen from '@/components/layout/LoadingScreen';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import CustomCursor from '@/components/layout/CustomCursor';
-import ScrollProgress from '@/components/layout/ScrollProgress';
-import BackToTop from '@/components/layout/BackToTop';
 import CommandPalette from '@/components/layout/CommandPalette';
-import AmbientBackground from '@/components/layout/AmbientBackground';
-
-// Sections
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
 import Skills from '@/components/sections/Skills';
-import Achievements from '@/components/sections/Achievements';
 import Experience from '@/components/sections/Experience';
 import Projects from '@/components/sections/Projects';
-import Certifications from '@/components/sections/Certifications';
-import GitHubStats from '@/components/sections/GitHubStats';
-import Testimonials from '@/components/sections/Testimonials';
+import Dashboard from '@/components/sections/Dashboard';
 import Contact from '@/components/sections/Contact';
 
+const Terminal = lazy(() => import('@/components/sections/Terminal'));
+
 export default function App() {
-  const [loading, setLoading] = useState(true);
-  const [cmdOpen, setCmdOpen] = useState(false);
-  const lenisRef = useRef<Lenis | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<'commands' | 'terminal' | null>(null);
+  const openTerminal = () => setPanel('terminal');
 
-  // Initialize Lenis smooth scroll
   useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return;
-
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-    });
-
-    lenisRef.current = lenis;
-    let rafId = 0;
-
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
+    const container = root.current;
+    if (!container) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const desktop = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px)');
+    const scrollTarget = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' });
     };
-  }, []);
+    if (window.location.hash) scrollTarget();
 
-  // Keyboard shortcut for command palette
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        setCmdOpen((prev) => !prev);
+    let dispose: (() => void) | undefined;
+    let destroyed = false;
+    let requested = false;
+    const loadMotion = () => {
+      if (!motion.matches || !desktop.matches || requested) return;
+      requested = true;
+      void import('@/lib/animations').then(({ startMotion }) => {
+        if (!destroyed) dispose = startMotion(container);
+      }).catch(() => {
+        requested = false;
+      });
+    };
+    const observe = (entries: IntersectionObserverEntry[], observer: IntersectionObserver) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) continue;
+        if (motion.matches && boundingClientRect.top > window.innerHeight * 0.38) target.classList.add('is-revealed');
+        observer.unobserve(target);
       }
     };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    const observer = new IntersectionObserver(observe, { threshold: 0.13 });
+    container.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        // Keep the current native modal, including project case studies, on top.
+        const dialog = document.querySelector('dialog[open]');
+        if (dialog && !dialog.classList.contains('palette')) return;
+        event.preventDefault();
+        setPanel((current) => current === 'commands' ? null : 'commands');
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    desktop.addEventListener('change', loadMotion);
+    motion.addEventListener('change', loadMotion);
+    // Load decorative desktop motion only after the site's critical assets settle.
+    if (document.readyState === 'complete') loadMotion();
+    else window.addEventListener('load', loadMotion, { once: true });
+
+    return () => {
+      destroyed = true;
+      dispose?.();
+      observer.disconnect();
+      desktop.removeEventListener('change', loadMotion);
+      motion.removeEventListener('change', loadMotion);
+      window.removeEventListener('load', loadMotion);
+      window.removeEventListener('keydown', handleShortcut);
+    };
   }, []);
 
   return (
-    <>
-      <AnimatePresence>
-        {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
-      </AnimatePresence>
-
-      {!loading && (
-        <div className="relative min-h-screen bg-bg-primary text-text-primary noise">
-          <AmbientBackground />
-
-          {/* Global UI chrome */}
-          <CustomCursor />
-          <ScrollProgress />
-          <BackToTop />
-          <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
-
-          {/* Keyboard shortcut hint (shown once) */}
-          <div className="fixed bottom-8 left-8 z-50 hidden md:flex items-center gap-2 text-xs text-text-muted opacity-50 hover:opacity-100 transition-opacity">
-            <kbd className="font-mono px-1.5 py-0.5 rounded bg-surface border border-surface-border">Ctrl</kbd>
-            <kbd className="font-mono px-1.5 py-0.5 rounded bg-surface border border-surface-border">K</kbd>
-            <span>Command Palette</span>
-          </div>
-
-          <Navbar />
-
-          <main className="relative z-10">
-            <Hero />
-            <About />
-            <Skills />
-            <Achievements />
-            <Experience />
-            <Projects />
-            <Certifications />
-            <GitHubStats />
-            <Testimonials />
-            <Contact />
-          </main>
-
-          <Footer />
-        </div>
+    <div ref={root} className="site">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <LoadingScreen />
+      <Navbar onCommand={() => setPanel('commands')} />
+      <main id="main-content" tabIndex={-1}>
+        <Hero />
+        <Projects />
+        <About />
+        <Skills />
+        <Dashboard onTerminal={openTerminal} />
+        <Experience />
+        <Contact />
+      </main>
+      <Footer />
+      {panel === 'commands' && <CommandPalette onClose={() => setPanel(null)} onTerminal={openTerminal} />}
+      {panel === 'terminal' && (
+        <Suspense fallback={<span className="feature-loading" role="status">Opening terminal…</span>}>
+          <Terminal onClose={() => setPanel(null)} />
+        </Suspense>
       )}
-    </>
+    </div>
   );
 }

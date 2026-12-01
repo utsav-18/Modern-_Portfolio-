@@ -1,8 +1,6 @@
-// TypeScript interfaces for all portfolio data structures
-
-export interface Social {
+﻿export interface Social {
   label: string;
-  icon: string;
+  icon: 'github' | 'linkedin' | 'mail' | 'leetcode';
   url: string;
 }
 
@@ -13,9 +11,7 @@ export interface NavLink {
 
 export interface Skill {
   name: string;
-  category: 'Languages' | 'Frontend' | 'Backend' | 'Database' | 'Cloud' | 'Tools';
-  level: number; // 0–100
-  icon: string;
+  category: 'Languages' | 'Frontend' | 'Backend' | 'Database' | 'Cloud' | 'AI' | 'Tools';
 }
 
 export interface Project {
@@ -26,23 +22,18 @@ export interface Project {
   techStack: string[];
   category: 'Full Stack' | 'AI/ML' | 'Cloud' | 'IoT' | 'DevOps' | 'Freelance';
   featured: boolean;
-  githubUrl: string;
-  liveUrl: string;
-  gradient: string;
-  icon: string;
+  githubUrl?: string;
+  liveUrl?: string;
   image?: string;
-  badges: string[];
 }
 
 export interface Achievement {
   id: string;
   title: string;
   description: string;
-  icon: string;
   date: string;
   type: 'award' | 'certification' | 'recognition';
   highlight: boolean;
-  color: string;
 }
 
 export interface Experience {
@@ -53,8 +44,6 @@ export interface Experience {
   type: 'internship' | 'freelance' | 'education' | 'leadership';
   description: string[];
   skills: string[];
-  icon: string;
-  color: string;
 }
 
 export interface Certification {
@@ -62,32 +51,5 @@ export interface Certification {
   name: string;
   issuer: string;
   date: string;
-  icon: string;
-  color: string;
-  verified: boolean;
   credentialUrl?: string;
-}
-
-export interface Testimonial {
-  id: string;
-  name: string;
-  role: string;
-  company: string;
-  avatar: string;
-  quote: string;
-  rating: number;
-}
-
-export interface TimelineEvent {
-  year: string;
-  event: string;
-  icon: string;
-}
-
-export interface CommandItem {
-  id: string;
-  label: string;
-  category: string;
-  action: () => void;
-  icon?: string;
 }

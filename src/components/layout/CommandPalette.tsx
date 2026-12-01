@@ -1,161 +1,82 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Hash, ExternalLink, X } from 'lucide-react';
-import { navLinks } from '@/lib/data';
-
-interface CommandPaletteProps {
-  open: boolean;
-  onClose: () => void;
-}
+﻿import { useState } from 'react';
+import { Command, Search } from 'lucide-react';
+import { navLinks, siteConfig, socials } from '@/lib/data';
+import Modal from '@/components/ui/Modal';
 
 const commands = [
-  ...navLinks.map((l) => ({
-    id: l.href,
-    label: `Navigate to ${l.label}`,
-    category: 'Navigation',
-    action: () => {
-      const el = document.querySelector(l.href);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    },
-    icon: <Hash size={14} />,
-  })),
-  {
-    id: 'github',
-    label: 'Open GitHub Profile',
-    category: 'External',
-    action: () => window.open('https://github.com/utsav-18', '_blank'),
-    icon: <ExternalLink size={14} />,
-  },
-  {
-    id: 'linkedin',
-    label: 'Open LinkedIn Profile',
-    category: 'External',
-    action: () => window.open('https://www.linkedin.com/in/utsav-raj-324b2b2a2/', '_blank'),
-    icon: <ExternalLink size={14} />,
-  },
-  {
-    id: 'email',
-    label: 'Send an Email',
-    category: 'Actions',
-    action: () => window.open('mailto:utsavrajdocx@gmail.com'),
-    icon: <ExternalLink size={14} />,
-  },
+  ...navLinks.map(({ label, href }) => ({ label, href, group: 'Navigation' })),
+  { label: 'Project archive', href: '#project-archive', group: 'Navigation' },
+  { label: 'Achievements', href: '#achievements', group: 'Navigation' },
+  { label: 'Certifications', href: '#certifications', group: 'Navigation' },
+  { label: 'Résumé', href: siteConfig.resume, group: 'Document' },
+  ...socials.map(({ label, url }) => ({ label, href: url, group: 'Profile' })),
+  { label: 'Developer terminal', href: '#terminal', group: 'Interactive' },
 ];
 
-export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
+export default function CommandPalette({ onClose, onTerminal }: { onClose: () => void; onTerminal: () => void }) {
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [index, setIndex] = useState(0);
+  const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const terms = normalize(query.trim()).split(/\s+/);
+  const matches = commands.filter(({ label, group, href }) => {
+    const searchable = normalize(`${label} ${group} ${href}`);
+    return terms.every((term) => searchable.includes(term));
+  });
 
-  const filtered = commands.filter((c) =>
-    c.label.toLowerCase().includes(query.toLowerCase()) ||
-    c.category.toLowerCase().includes(query.toLowerCase())
-  );
-
-  useEffect(() => {
-    if (open) {
-      window.setTimeout(() => {
-        setQuery('');
-        setSelected(0);
-        inputRef.current?.focus();
-      }, 50);
+  function select(event: React.MouseEvent<HTMLAnchorElement>) {
+    const { hash } = event.currentTarget;
+    if (hash === '#terminal') {
+      event.preventDefault();
+      onTerminal();
+      return;
     }
-  }, [open]);
-
-  const run = useCallback((i: number) => {
-    filtered[i]?.action();
     onClose();
-  }, [filtered, onClose]);
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (!open) return;
-      if (e.key === 'ArrowDown') { e.preventDefault(); setSelected((s) => Math.min(s + 1, Math.max(filtered.length - 1, 0))); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setSelected((s) => Math.max(s - 1, 0)); }
-      if (e.key === 'Enter') { e.preventDefault(); run(selected); }
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [open, selected, filtered, run, onClose]);
-
-  const updateQuery = (value: string) => {
-    setQuery(value);
-    setSelected(0);
-  };
+    if (!hash) return;
+    requestAnimationFrame(() => {
+      const destination = document.getElementById(hash.slice(1));
+      const heading = destination?.querySelector<HTMLElement>('h2, h3');
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    });
+  }
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[150] bg-black/60 backdrop-blur-sm"
-            onClick={onClose}
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
-            transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-            className="fixed top-[20%] left-1/2 -translate-x-1/2 z-[151] w-full max-w-lg"
-            role="dialog"
-            aria-label="Command palette"
-            aria-modal="true"
-          >
-            <div className="glass-strong rounded-2xl border border-surface-border overflow-hidden shadow-card-hover">
-              {/* Search input */}
-              <div className="flex items-center gap-3 px-4 py-4 border-b border-surface-border">
-                <Search size={16} className="text-text-muted shrink-0" />
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={query}
-                  onChange={(e) => updateQuery(e.target.value)}
-                  placeholder="Search commands, navigate sections..."
-                  className="flex-1 bg-transparent text-text-primary placeholder:text-text-muted text-sm outline-none"
-                  aria-label="Search commands"
-                />
-                <button onClick={onClose} className="text-text-muted hover:text-text-primary transition-colors p-1">
-                  <X size={14} />
-                </button>
-              </div>
-              {/* Results */}
-              <div className="max-h-72 overflow-y-auto p-2">
-                {filtered.length === 0 ? (
-                  <p className="text-text-muted text-sm text-center py-6">No commands found</p>
-                ) : (
-                  filtered.map((cmd, i) => (
-                    <motion.button
-                      key={cmd.id}
-                      onClick={() => run(i)}
-                      onMouseEnter={() => setSelected(i)}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors ${
-                        selected === i ? 'bg-surface-hover text-text-primary' : 'text-text-secondary hover:text-text-primary'
-                      }`}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.03 }}
-                    >
-                      <span className="text-accent-primary/70">{cmd.icon}</span>
-                      <span className="flex-1">{cmd.label}</span>
-                      <span className="text-xs text-text-muted bg-surface px-2 py-0.5 rounded-md">{cmd.category}</span>
-                    </motion.button>
-                  ))
-                )}
-              </div>
-              {/* Footer */}
-              <div className="px-4 py-2 border-t border-surface-border flex items-center gap-4 text-xs text-text-muted">
-                <span><kbd className="font-mono px-1.5 py-0.5 rounded bg-surface border border-surface-border">↑↓</kbd> navigate</span>
-                <span><kbd className="font-mono px-1.5 py-0.5 rounded bg-surface border border-surface-border">↵</kbd> select</span>
-                <span><kbd className="font-mono px-1.5 py-0.5 rounded bg-surface border border-surface-border">Esc</kbd> close</span>
-              </div>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+    <Modal label="Command palette" className="palette" onClose={onClose}>
+      <label className="palette-search">
+        <Search size={21} aria-hidden="true" />
+        <input data-dialog-focus type="search" placeholder="Find projects, skills, or links…" aria-label="Search commands"
+          role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="command-results"
+          aria-activedescendant={matches[index] ? `command-${index}` : undefined}
+          value={query} onChange={(event) => { setQuery(event.target.value); setIndex(0); }}
+          onKeyDown={(event) => {
+            if (matches.length === 0) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              const direction = event.key === 'ArrowDown' ? 1 : -1;
+              const next = (index + direction + matches.length) % matches.length;
+              setIndex(next);
+              document.getElementById(`command-${next}`)?.scrollIntoView({ block: 'nearest' });
+            }
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              document.getElementById(`command-${index}`)?.click();
+            }
+          }} />
+      </label>
+      <ul id="command-results" className="palette-results" role="listbox" aria-label="Commands">
+        {matches.map(({ label, href, group }, i) => (
+          <li key={label} role="presentation">
+            <a id={`command-${i}`} href={href} role="option" aria-selected={i === index}
+              target={href.startsWith('https:') || href === siteConfig.resume ? '_blank' : undefined}
+              rel="noreferrer" tabIndex={-1} onMouseEnter={() => setIndex(i)} onClick={select}>
+              <span>{label}</span><small>{group}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {!matches.length && <p className="palette-empty" role="status">No matching commands.</p>}
+      <div className="palette-footer"><Command size={14} aria-hidden="true" /> Use arrow keys to navigate and Enter to select.</div>
+    </Modal>
   );
 }

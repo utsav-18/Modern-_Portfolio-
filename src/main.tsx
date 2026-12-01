@@ -1,10 +1,13 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import '@/styles/globals.css';
+import '@/styles/hero.css';
+import '@/styles/sections.css';
+import '@/styles/dialogs.css';
 import App from '@/App';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+const root = document.getElementById('root');
+if (!root) throw new Error('Portfolio root is missing.');
+const portfolio = <StrictMode><App /></StrictMode>;
+if (root.firstElementChild) hydrateRoot(root, portfolio);
+else createRoot(root).render(portfolio);

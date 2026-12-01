@@ -1,148 +1,69 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
-import { navLinks } from '@/lib/data';
+﻿import { useEffect, useState } from 'react';
+import { Command, Menu, X } from 'lucide-react';
+import { navLinks, siteConfig } from '@/lib/data';
+import Monogram from '@/components/ui/Monogram';
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+export default function Navbar({ onCommand }: { onCommand: () => void }) {
+  const [active, setActive] = useState('');
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      const currentScroll = window.scrollY;
-      setScrolled(currentScroll > 50);
+    let frame = 0;
+    const sections = navLinks.map(({ href }) => document.querySelector(href));
+    const update = () => {
+      frame = 0;
+      const index = sections.findLastIndex((section) =>
+        section !== null && section.getBoundingClientRect().top <= window.innerHeight * 0.36,
+      );
+      setActive(navLinks[index]?.href ?? '');
+      document.documentElement.style.setProperty('--page-progress', String(
+        window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+      ));
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, []);
-
-  useEffect(() => {
-    const sections = navLinks.map((l) => l.href.slice(1));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActiveSection(e.target.id);
-        });
-      },
-      { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-    );
-    sections.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  const scrollTo = (href: string) => {
-    setMobileOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   return (
-    <>
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.8,
-          ease: [0.4, 0, 0.2, 1],
-          delay: scrolled ? 0 : 0.1
-        }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled 
-            ? 'glass-strong border-b border-surface-border py-3 shadow-card' 
-            : 'bg-transparent py-5'
-        }`}
-        role="navigation"
-        aria-label="Main navigation"
-      >
-        {/* Nav glow accent */}
-        <div className={`absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent transition-opacity duration-500 ${scrolled ? 'opacity-100' : 'opacity-0'}`} />
-
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
-          {/* Logo */}
-          <motion.button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="relative group flex items-center gap-2"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-          >
-            {/* Logo glow */}
-            <div className="absolute -inset-4 bg-cyan-500/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <span className="font-display font-bold text-xl text-text-primary transition-colors relative">
-              <span className="gradient-text">U</span>tsav
-              <span className="text-accent-primary">.</span>
-            </span>
-          </motion.button>
-
-          {/* Desktop Links */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.href.slice(1);
-              return (
-                <motion.button
-                  key={link.href}
-                  onClick={() => scrollTo(link.href)}
-                  className={`relative px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                    isActive ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
-                  }`}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-lg bg-surface-hover border border-surface-border"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10">{link.label}</span>
-                </motion.button>
-              );
-            })}
-          </div>
-
-          {/* Mobile Toggle */}
-          <motion.button
-            className="md:hidden p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            whileTap={{ scale: 0.93 }}
-            aria-label="Toggle navigation"
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </motion.button>
+    <header className="floating-header">
+      <nav className="main-nav" aria-label="Main navigation" onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          setOpen(false);
+          event.currentTarget.querySelector<HTMLButtonElement>('.nav-toggle')?.focus();
+        }
+      }}>
+        <a className="brand" href="#top" aria-label={`${siteConfig.name} home`} onClick={() => setOpen(false)}>
+          <Monogram />
+        </a>
+        <ul id="main-nav-links" className="nav-links" data-open={open}>
+          {navLinks.map(({ label, href }) => (
+            <li key={href}>
+              <a href={href} aria-current={active === href ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>
+            </li>
+          ))}
+        </ul>
+        <div className="nav-controls">
+          <button type="button" className="nav-command" onClick={() => { setOpen(false); onCommand(); }}
+            aria-label="Open command palette" aria-keyshortcuts="Control+K Meta+K">
+            <Command size={15} aria-hidden="true" /><span>K</span>
+          </button>
+          <button type="button" className="nav-toggle icon-button" aria-label={open ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={open} aria-controls="main-nav-links" onClick={() => setOpen(!open)}>
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
-      </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
-            className="fixed inset-x-4 top-20 z-40 glass-strong border border-surface-border hover rounded-3xl px-6 py-6 md:hidden shadow-card-hover"
-          >
-            <div className="flex flex-col gap-2">
-              {navLinks.map((link, i) => (
-                <motion.button
-                  key={link.href}
-                  onClick={() => scrollTo(link.href)}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 }}
-                  className="text-left px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-xl transition-colors font-medium"
-                >
-                  {link.label}
-                </motion.button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+      </nav>
+      <div className="page-progress" aria-hidden="true" />
+    </header>
   );
 }
