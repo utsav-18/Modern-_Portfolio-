@@ -1,4 +1,4 @@
-﻿export const projectDetails: Record<string, { brief: string; features: string[] }> = {
+export const projectDetails: Record<string, { brief: string; features: string[] }> = {
   'hari-engineering': {
     brief: 'Give industrial buyers a single place to explore hydraulic equipment, understand service options, and request a quote.',
     features: ['Hydraulic equipment and service catalog', 'Quote request workflow', 'WhatsApp integration', 'Responsive dark interface'],
@@ -20,12 +20,12 @@
     features: ['Student registration', 'Admin dashboard', 'Razorpay integration', 'Dark mode'],
   },
   'optimize-arpit': {
-    brief: 'Present a software development agency’s work and services across desktop and mobile.',
-    features: ['Responsive layouts', 'Agency portfolio', 'Frontend performance optimization'],
+    brief: 'Present a digital marketing portfolio and service offering across desktop and mobile.',
+    features: ['Responsive layouts', 'Marketing services and case studies', 'Contact calls to action'],
   },
   'industrial-lubrication': {
     brief: 'Show industrial lubrication products and services in a clear, responsive catalog.',
-    features: ['Product and service presentation', 'Responsive interface'],
+    features: ['Product and service catalog', 'Quote request form', 'Responsive interface'],
   },
   'mini-airbnb': {
     brief: 'Build an accommodation listing application with account and listing management.',
@@ -37,7 +37,7 @@
   },
   'urban-guardian-ai': {
     brief: 'Prototype emergency response assistance with generative AI and a connected device.',
-    features: ['Gemini API integration', 'Streamlit interface', 'ESP8266 integration'],
+    features: ['Gemini API and Streamlit', 'ESP8266 hardware interaction', 'Emergency detection and response'],
   },
   'hybrid-cloud-collision-detection': {
     brief: 'Combine edge and cloud processing for real-time prediction of potential vehicle collisions.',
@@ -45,7 +45,7 @@
   },
   'farmgrade-ai': {
     brief: 'Use image analysis to grade crop quality.',
-    features: ['Computer vision and machine learning', 'React interface', 'Node.js application'],
+    features: ['Computer vision model training', 'Produce quality classification', 'React and Node.js interface'],
   },
   'rehabtrack': {
     brief: 'Explore computer vision and augmented reality for stroke recovery.',

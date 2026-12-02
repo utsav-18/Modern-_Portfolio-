@@ -1,37 +1,50 @@
-import gsap from 'gsap';
+﻿import gsap from 'gsap';
 import Lenis from 'lenis';
 
 export function startMotion(root: HTMLElement) {
   const environment = gsap.matchMedia();
   environment.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 761px)', () => {
-    // Wheel smoothing leaves native anchors, browser history, and focus handling intact.
     const lenis = new Lenis({ autoRaf: true, smoothWheel: true, lerp: 0.16 });
+    const projects = root.querySelector('#projects');
+    let active: { preview: HTMLElement; context: gsap.Context; move: (x: number, y: number) => void } | undefined;
 
-    const elements = root.querySelectorAll<HTMLElement>('[data-magnetic], .work-preview');
-    const cleanup = Array.from(elements, (element) => {
-      const preview = element.classList.contains('work-preview');
-      const x = gsap.quickTo(element, preview ? 'rotationY' : 'x', { duration: 0.4 });
-      const y = gsap.quickTo(element, preview ? 'rotationX' : 'y', { duration: 0.4 });
-      const onMove = (event: PointerEvent) => {
-        if (event.pointerType !== 'mouse') return;
-        const box = element.getBoundingClientRect();
-        const horizontal = (event.clientX - box.left) / box.width - 0.5;
-        const vertical = (event.clientY - box.top) / box.height - 0.5;
-        x(horizontal * (preview ? 5 : 12));
-        y(vertical * (preview ? -5 : 8));
-      };
-      const onLeave = () => { x(0); y(0); };
-      element.addEventListener('pointermove', onMove, { passive: true });
-      element.addEventListener('pointerleave', onLeave);
-      return () => {
-        element.removeEventListener('pointermove', onMove);
-        element.removeEventListener('pointerleave', onLeave);
-      };
-    });
+    const clearPreview = () => {
+      active?.context.revert();
+      active = undefined;
+    };
+
+    const movePreview = (event: Event) => {
+      if (!(event instanceof PointerEvent) || event.pointerType !== 'mouse') return;
+      const preview = event.target instanceof Element ? event.target.closest<HTMLElement>('.work-preview') : null;
+      if (!preview) {
+        clearPreview();
+        return;
+      }
+      if (!active || active.preview !== preview) {
+        clearPreview();
+        const context = gsap.context(() => undefined, preview);
+        const { rotateX, rotateY } = context.add(() => ({
+          rotateX: gsap.quickTo(preview, 'rotationX', { duration: 0.32 }),
+          rotateY: gsap.quickTo(preview, 'rotationY', { duration: 0.32 }),
+        }));
+        active = { preview, context, move: (x, y) => { rotateX(-y * 3); rotateY(x * 3); } };
+      }
+      const { left, top, width, height } = preview.getBoundingClientRect();
+      active.move((event.clientX - left) / width - 0.5, (event.clientY - top) / height - 0.5);
+    };
+
+    projects?.addEventListener('pointermove', movePreview, { passive: true });
+    projects?.addEventListener('pointerleave', clearPreview);
+    projects?.addEventListener('pointerdown', clearPreview);
+    document.addEventListener('visibilitychange', clearPreview);
 
     return () => {
+      projects?.removeEventListener('pointermove', movePreview);
+      projects?.removeEventListener('pointerleave', clearPreview);
+      projects?.removeEventListener('pointerdown', clearPreview);
+      document.removeEventListener('visibilitychange', clearPreview);
+      clearPreview();
       lenis.destroy();
-      cleanup.forEach((remove) => remove());
     };
   });
   return () => environment.revert();

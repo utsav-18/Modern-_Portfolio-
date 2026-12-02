@@ -1,33 +1,28 @@
 # Utsav Raj · Digital Intelligence
 
-A personal portfolio for Utsav Raj, a full-stack developer and cloud engineer. The site showcases client work, applications from Utsav’s résumé, and a technical practice spanning frontend, backend, cloud, and applied AI.
+A personal portfolio for Utsav Raj, a full-stack developer and cloud engineer. The site showcases client work and projects spanning frontend, backend, cloud, and applied AI.
 
-The existing public portfolio is listed in the project's GitHub repository. This redesign is available in the local checkout. [Existing Vercel deployment](https://modern-portfolio-theta-seven.vercel.app/) · [Repository](https://github.com/utsav-18/Modern-_Portfolio-)
+The existing public portfolio is listed in the project's GitHub repository. This refinement is available in the local checkout. [Existing Vercel deployment](https://modern-portfolio-theta-seven.vercel.app/) · [Repository](https://github.com/utsav-18/Modern-_Portfolio-)
 
 ## Screenshots
 
-![Utsav Raj’s portfolio with the name, role, links, and outdoor portrait](docs/editorial-homepage/after-desktop.webp)
+![Utsav Raj’s portfolio homepage](docs/refinement/desktop-home.webp)
 
-| View | Before | After |
-| --- | --- | --- |
-| Desktop, 1440 × 900 | [Previous homepage](docs/editorial-homepage/before-desktop.webp) | [Editorial homepage](docs/editorial-homepage/after-desktop.webp) |
-| Mobile, 390 × 844 | [Previous homepage](docs/editorial-homepage/before-mobile.webp) | [Editorial homepage](docs/editorial-homepage/after-mobile.webp) |
-
-[Selected work preview](docs/work.webp)
+[Mobile homepage](docs/refinement/mobile-home.webp) · [Client showcase](docs/refinement/desktop-work.webp) · [Career milestone](docs/refinement/desktop-journey.webp) · [Mobile navigation](docs/refinement/mobile-menu.webp)
 
 ## Homepage design
 
 The hero pairs clear typography with an editorial crop from Utsav’s original outdoor portrait. The name, role, and links come first on mobile. The desktop layout gives the introduction and portrait complementary space, and the explore link leads into the existing project showcase.
 
-The hero uses responsive WebP images and CSS for its entrance, hover states, and desktop scroll effects. The portrait source is `src/assets/profile.jpg`. The portrait, introduction, and links remain available with reduced motion and with JavaScript disabled. The social sharing image uses the same portrait and typography.
+The hero uses responsive AVIF images with WebP fallbacks and CSS for its entrance, hover states, and desktop scroll effects. The portrait source is `src/assets/profile.jpg`. The portrait, introduction, and links remain available with reduced motion and with JavaScript disabled. The social sharing image uses the same portrait and typography.
 
 ## Features
 
-- Editorial homepage with a responsive portrait, concise professional introduction, and direct links to work, contact, GitHub, LinkedIn, and the résumé.
-- A featured project showcase and archive with accessible case studies, screenshots, and documented implementation details.
+- Editorial homepage with a responsive portrait, concise professional introduction, and direct links to work, contact, GitHub and LinkedIn.
+- A seven-site live client showcase and a project archive with accessible case studies, screenshots, and implementation details.
 - Category-based technology explorer, developer dashboard, education and experience timeline, certifications, and achievements.
 - A command palette available through Ctrl+K or Cmd+K, plus a terminal with command history, autocomplete, and portfolio information.
-- A downloadable résumé, copyable email address, verified portfolio links, and an optional EmailJS contact form.
+- A copyable email address, verified portfolio links, and an optional EmailJS contact form.
 - Server-rendered static HTML, page metadata, social cards, Person structured data, sitemap, and robots directives.
 
 ## Local setup
@@ -73,10 +68,10 @@ The EmailJS template receives `name`, `email`, `subject`, and `message`. Add you
 | `src/lib/data.ts` and `src/lib/project-details.ts` | Portfolio information, links, and case-study content |
 | `src/lib/animations.ts` | Desktop GSAP interactions and Lenis scroll behavior |
 | `src/styles` | Digital Intelligence design tokens, layout, responsive behavior, and dialogs |
-| `public` | Responsive WebP assets, self-hosted fonts and licenses, résumé, and discovery assets |
+| `public` | Responsive WebP assets, self-hosted fonts and licenses, and discovery assets |
 | `src/entry-server.tsx` and `scripts/prerender.mjs` | Build-time rendering of the homepage into static HTML |
 
-React, TypeScript, and Vite power the app. GSAP and Lenis handle desktop motion, Framer Motion handles the terminal entrance, Lucide supplies interface icons, and EmailJS delivers messages when configured. Fonts are bundled locally as WOFF2. The redesign adds no npm dependencies.
+React, TypeScript, and Vite power the app. GSAP and Lenis handle desktop motion, Framer Motion handles the terminal entrance, Lucide supplies interface icons, and EmailJS delivers messages when configured. Fonts are bundled locally as WOFF2. The refinement adds no npm dependencies.
 
 ## Vercel deployment
 
@@ -87,18 +82,4 @@ If the domain changes, update the canonical URL, Open Graph and Person URLs in `
 
 ## Validation
 
-Lint, TypeScript, and the production build passed. Chromium browser checks covered 320, 375, 390, 768, 1024, 1440, and 1920 pixels. The homepage tests checked the portrait, layout, reduced motion, résumé and social links, and native project navigation with JavaScript disabled. The regression suite exercised all 13 case studies, navigation, skills, command palette, terminal, clipboard copying, and contact form states. Automated axe checks found zero violations in the tested views.
-
-Lighthouse 13.6.0 audited the local production preview. Mobile values are medians from three runs.
-
-| Metric | Mobile | Desktop |
-| --- | ---: | ---: |
-| Performance | 91 | 100 |
-| Accessibility | 100 | 100 |
-| Best practices | 100 | 100 |
-| SEO | 100 | 100 |
-| Largest Contentful Paint | 2.94 s | 0.63 s |
-| Cumulative Layout Shift | 0.000 | 0.003 |
-| Total Blocking Time | 223 ms | 4 ms |
-
-The hero portrait has WebP sizes from 400 to 840 pixels wide. Production browser checks confirmed that the homepage made no requests for the retired sculpture assets or renderer. EmailJS responses were intercepted for regression testing. Live email delivery and production field INP remain unverified.
+Lint, strict TypeScript, the production build, and Chromium browser checks passed at all requested widths. The [refinement report](docs/refinement/report.md) includes verified client links, screenshots, the before-and-after Lighthouse results, and the remaining verification items.

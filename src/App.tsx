@@ -53,8 +53,9 @@ export default function App() {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         // Keep the current native modal, including project case studies, on top.
-        const dialog = document.querySelector('dialog[open]');
-        if (dialog && !dialog.classList.contains('palette')) return;
+        const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+        if (dialog?.classList.contains('mobile-nav-panel')) dialog.close();
+        else if (dialog && !dialog.classList.contains('palette')) return;
         event.preventDefault();
         setPanel((current) => current === 'commands' ? null : 'commands');
       }

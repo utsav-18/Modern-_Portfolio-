@@ -1,5 +1,5 @@
-﻿import { BookOpen, Cloud, GraduationCap, TerminalSquare } from 'lucide-react';
-import { siteConfig, socials } from '@/lib/data';
+import { Briefcase, Cloud, GraduationCap, TerminalSquare } from 'lucide-react';
+import { education, latestMilestone, socials } from '@/lib/data';
 import { GithubIcon } from '@/components/ui/icons';
 import SectionHeading from '@/components/ui/SectionHeading';
 
@@ -23,11 +23,12 @@ export default function Dashboard({ onTerminal }: { onTerminal: () => void }) {
           <a className="bento-learning" href="#skills">
             <Cloud size={26} aria-hidden="true" /><h3>Currently learning</h3><p>AWS and applied AI</p><span className="micro">Explore the stack</span>
           </a>
-          <a className="bento-education" href="#experience">
-            <GraduationCap size={26} aria-hidden="true" /><h3>{siteConfig.university}</h3><p>{siteConfig.degree}</p><span className="micro">{siteConfig.educationDates}</span>
+          <a className="bento-education" href="#education">
+            <GraduationCap size={26} aria-hidden="true" /><h3>{education[0].institution}</h3><p>{education[0].program}</p><span className="micro">{education[0].duration}</span>
           </a>
-          <a className="bento-resume" href={siteConfig.resume} target="_blank" rel="noreferrer">
-            <BookOpen size={26} aria-hidden="true" /><h3>Résumé</h3><p>Education, work, and qualifications.</p><span className="micro">View PDF</span>
+          <a className="bento-milestone" href={`#${latestMilestone.id}`}>
+            <Briefcase size={26} aria-hidden="true" /><h3>{latestMilestone.company}</h3>
+            <p>{latestMilestone.role}</p><span className="micro">{latestMilestone.status}</span>
           </a>
         </div>
       </div>

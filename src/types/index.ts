@@ -1,4 +1,4 @@
-﻿export interface Social {
+export interface Social {
   label: string;
   icon: 'github' | 'linkedin' | 'mail' | 'leetcode';
   url: string;
@@ -11,7 +11,7 @@ export interface NavLink {
 
 export interface Skill {
   name: string;
-  category: 'Languages' | 'Frontend' | 'Backend' | 'Database' | 'Cloud' | 'AI' | 'Tools';
+  category: 'Core CS' | 'Languages' | 'Frontend' | 'Backend' | 'Database' | 'Cloud' | 'AI' | 'Tools';
 }
 
 export interface Project {
@@ -21,7 +21,8 @@ export interface Project {
   description: string;
   techStack: string[];
   category: 'Full Stack' | 'AI/ML' | 'Cloud' | 'IoT' | 'DevOps' | 'Freelance';
-  featured: boolean;
+  client?: string;
+  liveStatus?: string;
   githubUrl?: string;
   liveUrl?: string;
   image?: string;
@@ -31,7 +32,7 @@ export interface Achievement {
   id: string;
   title: string;
   description: string;
-  date: string;
+  date?: string;
   type: 'award' | 'certification' | 'recognition';
   highlight: boolean;
 }
@@ -41,15 +42,23 @@ export interface Experience {
   role: string;
   company: string;
   duration: string;
-  type: 'internship' | 'freelance' | 'education' | 'leadership';
+  location: string;
+  status?: 'Offer Received' | 'Joined';
   description: string[];
-  skills: string[];
 }
 
 export interface Certification {
   id: string;
   name: string;
   issuer: string;
-  date: string;
   credentialUrl?: string;
+}
+
+export interface Education {
+  id: string;
+  institution: string;
+  program: string;
+  duration: string;
+  location: string;
+  result: string;
 }

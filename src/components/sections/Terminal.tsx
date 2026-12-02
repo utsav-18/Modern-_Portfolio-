@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion';
 import { TerminalSquare } from 'lucide-react';
-import { projects, siteConfig, skills, socials } from '@/lib/data';
+import { education, experiences, projects, siteConfig, skills, socials } from '@/lib/data';
 import Modal from '@/components/ui/Modal';
 
-const commandNames = ['help', 'about', 'skills', 'projects', 'education', 'github', 'contact', 'resume', 'whoami', 'clear'];
+const commandNames = ['help', 'about', 'skills', 'projects', 'education', 'experience', 'github', 'contact', 'whoami', 'clear'];
 const commands: Record<string, () => ReactNode> = {
   help: () => <><p>Available commands</p><p>{commandNames.join(' · ')}</p><p>Use ↑/↓ for history and Tab to complete a command.</p></>,
-  about: () => siteConfig.bio,
+  about: () => siteConfig.bio.join(' '),
   skills: () => skills.map(({ name }) => name).join(', '),
   projects: () => <ul>{projects.map(({ id, title }) => <li key={id}>{title}</li>)}</ul>,
-  education: () => `${siteConfig.university} · ${siteConfig.degree} · ${siteConfig.educationDates} · CGPA ${siteConfig.cgpa}`,
+  education: () => <ul>{education.map((item) => (
+    <li key={item.id}>{item.institution} · {item.program} · {item.duration} · {item.result} · {item.location}</li>
+  ))}</ul>,
+  experience: () => <ul>{experiences.map((item) => (
+    <li key={item.id}>{item.company} · {item.role} · {item.duration}{item.status && ` · ${item.status}`}</li>
+  ))}</ul>,
   github: () => socials.filter(({ icon }) => icon === 'github').map(({ url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{url}</a>),
   contact: () => <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>,
-  resume: () => <a href={siteConfig.resume} target="_blank" rel="noreferrer">Open Utsav’s résumé (PDF)</a>,
   whoami: () => `${siteConfig.name} · ${siteConfig.role}`,
   coffee: () => '418: I’m a teapot.',
   'sudo make me a sandwich': () => 'A sandwich is outside this terminal’s skill set.',

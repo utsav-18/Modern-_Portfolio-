@@ -1,14 +1,16 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Command, Search } from 'lucide-react';
-import { navLinks, siteConfig, socials } from '@/lib/data';
+import { latestMilestone, navLinks, socials } from '@/lib/data';
+import { focusSection } from '@/lib/navigation';
 import Modal from '@/components/ui/Modal';
 
 const commands = [
   ...navLinks.map(({ label, href }) => ({ label, href, group: 'Navigation' })),
   { label: 'Project archive', href: '#project-archive', group: 'Navigation' },
+  { label: 'Education', href: '#education', group: 'Navigation' },
+  { label: latestMilestone.company, href: `#${latestMilestone.id}`, group: 'Navigation' },
   { label: 'Achievements', href: '#achievements', group: 'Navigation' },
   { label: 'Certifications', href: '#certifications', group: 'Navigation' },
-  { label: 'Résumé', href: siteConfig.resume, group: 'Document' },
   ...socials.map(({ label, url }) => ({ label, href: url, group: 'Profile' })),
   { label: 'Developer terminal', href: '#terminal', group: 'Interactive' },
 ];
@@ -31,14 +33,7 @@ export default function CommandPalette({ onClose, onTerminal }: { onClose: () =>
       return;
     }
     onClose();
-    if (!hash) return;
-    requestAnimationFrame(() => {
-      const destination = document.getElementById(hash.slice(1));
-      const heading = destination?.querySelector<HTMLElement>('h2, h3');
-      if (!heading) return;
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-    });
+    if (hash) focusSection(hash);
   }
 
   return (
@@ -68,7 +63,7 @@ export default function CommandPalette({ onClose, onTerminal }: { onClose: () =>
         {matches.map(({ label, href, group }, i) => (
           <li key={label} role="presentation">
             <a id={`command-${i}`} href={href} role="option" aria-selected={i === index}
-              target={href.startsWith('https:') || href === siteConfig.resume ? '_blank' : undefined}
+              target={href.startsWith('https:') ? '_blank' : undefined}
               rel="noreferrer" tabIndex={-1} onMouseEnter={() => setIndex(i)} onClick={select}>
               <span>{label}</span><small>{group}</small>
             </a>

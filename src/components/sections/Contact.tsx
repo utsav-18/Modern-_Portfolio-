@@ -1,5 +1,5 @@
-﻿import { useRef, useState, type FormEvent } from 'react';
-import { ChevronDown, Copy, Download, Mail, Send } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { ChevronDown, Copy, Mail, Send } from 'lucide-react';
 import { siteConfig, socials } from '@/lib/data';
 import { GithubIcon, LinkedinIcon } from '@/components/ui/icons';
 import { SectionLabel } from '@/components/ui/SectionHeading';
@@ -77,7 +77,6 @@ export default function Contact() {
                 {icon === 'github' ? <GithubIcon size={17} aria-hidden="true" /> : <LinkedinIcon size={17} aria-hidden="true" />}{label}
               </a>
             ))}
-            <a href={siteConfig.resume} target="_blank" rel="noreferrer"><Download size={16} aria-hidden="true" /> Résumé</a>
           </div>
         </div>
         {configured ? (
