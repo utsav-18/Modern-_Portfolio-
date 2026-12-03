@@ -25,7 +25,7 @@ export interface Project {
   liveStatus?: string;
   githubUrl?: string;
   liveUrl?: string;
-  image?: string;
+  screenshots?: readonly string[];
 }
 
 export interface Achievement {

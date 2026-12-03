@@ -36,7 +36,7 @@ export default function App() {
       if (!motion.matches || !desktop.matches || requested) return;
       requested = true;
       void import('@/lib/animations').then(({ startMotion }) => {
-        if (!destroyed) dispose = startMotion(container);
+        if (!destroyed) dispose = startMotion();
       }).catch(() => {
         requested = false;
       });

@@ -160,7 +160,7 @@ html[data-boot="ready"] .boot-signal { animation: boot-out .26s var(--ease) both
 @keyframes boot-out { to { opacity: 0; translate: 0 -.25rem; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .is-revealed:not([data-reveal="heading"], [data-reveal="project"]) { animation: section-in .65s var(--ease) backwards; }
+  .is-revealed:not([data-reveal="heading"]) { animation: section-in .65s var(--ease) backwards; }
   [data-reveal="image"].is-revealed { animation: image-in .8s var(--ease) backwards; }
   .section-heading.is-revealed .eyebrow { animation: detail-in .4s var(--ease) backwards; }
   .section-heading.is-revealed h2 { animation: detail-in .6s var(--ease) .07s backwards; }

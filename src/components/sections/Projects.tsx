@@ -1,136 +1,123 @@
-﻿import { useState } from 'react';
-import { ArrowUpRight, FileText } from 'lucide-react';
-import { projects, socials } from '@/lib/data';
-import { projectDetails } from '@/lib/project-details';
+﻿import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { ArrowDown } from 'lucide-react';
+import { projects } from '@/lib/data';
+import { focusSection } from '@/lib/navigation';
 import type { Project } from '@/types';
-import SectionHeading, { SectionLabel } from '@/components/ui/SectionHeading';
-import Modal from '@/components/ui/Modal';
-import { GithubIcon } from '@/components/ui/icons';
+import SectionHeading from '@/components/ui/SectionHeading';
+import { FolderArt } from './ProjectFolder';
+import ProjectWindow from './ProjectWindow';
 
-const github = socials.find(({ icon }) => icon === 'github');
-const isLiveClient = (project: Project) => project.category === 'Freelance' && Boolean(project.liveUrl);
-const clients = projects.filter(isLiveClient);
-const archive = projects.filter((project) => !isLiveClient(project));
-
-function ProjectImage({ project, expanded = false }: { project: Project; expanded?: boolean }) {
-  if (!project.image) return null;
-  return (
-    <img className="project-image" alt={`Screenshot of ${project.title}`}
-      src={project.image} srcSet={`${project.image.replace('.webp', '-480.webp')} 480w, ${project.image.replace('.webp', '-640.webp')} 640w, ${project.image} 960w`}
-      sizes={expanded ? '(max-width: 760px) 94vw, 750px' : '(max-width: 760px) 88vw, (max-width: 1300px) 44vw, 590px'}
-      width="960" height="540" loading="lazy" decoding="async" fetchPriority="low" />
-  );
-}
-
-function Stack({ project }: { project: Project }) {
-  return <ul className="tags" aria-label="Technology stack">{project.techStack.map((tech) => <li key={tech}>{tech}</li>)}</ul>;
-}
-
-function LiveWebsite({ project }: { project: Project }) {
-  if (!project.liveUrl) return null;
-  return (
-    <a className="button button-primary live-website" href={project.liveUrl} target="_blank" rel="noopener noreferrer"
-      aria-label={`${project.category === 'Freelance' ? 'Live Website' : 'Live demo'} for ${project.title}`}>
-      {project.category === 'Freelance' ? 'Live Website' : 'Live demo'}
-      <ArrowUpRight size={17} aria-hidden="true" />
-    </a>
-  );
-}
-
-function CaseStudy({ project, onClose }: { project: Project; onClose: () => void }) {
-  const details = projectDetails[project.id];
-  return (
-    <Modal label={project.title} className="case-study" onClose={onClose}>
-      <header className="case-header">
-        <SectionLabel>{project.category === 'Freelance' ? 'Client work' : project.category}</SectionLabel>
-        <h2 tabIndex={-1} data-dialog-focus>{project.title}</h2>
-        <p>{project.subtitle}</p>
-      </header>
-      <ProjectImage project={project} expanded />
-      <div className="case-body">
-        <p className="case-status">
-          {project.liveStatus ?? (project.liveUrl ? 'Published' : project.githubUrl ? 'Source available' : 'Technical project')}
-        </p>
-        {details && <div><h3>Project brief</h3><p>{details.brief}</p></div>}
-        <div><h3>Implementation</h3><p>{project.description}</p></div>
-        {details && <div><h3>Key features</h3><ul className="feature-list">{details.features.map((feature) => <li key={feature}>{feature}</li>)}</ul></div>}
-        <Stack project={project} />
-        <div className="action-row">
-          <LiveWebsite project={project} />
-          {project.githubUrl && <a className="button button-secondary" href={project.githubUrl} target="_blank" rel="noreferrer"><GithubIcon size={17} aria-hidden="true" /> Source code</a>}
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-function ClientCard({ project, onSelect }: { project: Project; onSelect: () => void }) {
-  const details = projectDetails[project.id];
-  return (
-    <article className="work-feature">
-      {project.image && (
-        <button className="work-preview" type="button" aria-label={`Open ${project.title} case study`} onClick={onSelect} data-reveal="project">
-          <span className="preview-window" aria-hidden="true"><i /><i /><i /></span>
-          <span className="preview-viewport"><ProjectImage project={project} /></span>
-        </button>
-      )}
-      <div className="work-copy" data-reveal="project">
-        <div className="work-meta">
-          <p className="micro">{project.subtitle}</p>
-          <span className="work-status">{project.liveStatus ?? 'Live website'}</span>
-        </div>
-        <h3>{project.title}</h3>
-        {project.client && !project.title.includes(project.client) && <p className="work-client">{project.client}</p>}
-        <p>{project.description}</p>
-        <Stack project={project} />
-        {details && <ul className="feature-list work-highlights" aria-label="Key features">
-          {details.features.map((feature) => <li key={feature}>{feature}</li>)}
-        </ul>}
-        <div className="action-row work-actions">
-          <LiveWebsite project={project} />
-          <button type="button" className="text-button" onClick={onSelect}>
-            <FileText size={16} aria-hidden="true" /> Read case study<span className="sr-only"> for {project.title}</span>
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
+const archiveHash = '#project-archive';
+const pictured = projects.filter((project) => project.screenshots?.length);
+const trailPalette = ['#c994df', '#bea2f3', '#9eacfa', '#92c5e9', '#9bd9e5', '#a3c6f3', '#b0a6ee', '#c6a4e8', '#cf9ed6'];
 
 export default function Projects() {
-  const [project, setProject] = useState<Project | null>(null);
+  const world = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<{ project: Project; opener: HTMLButtonElement } | null>(null);
+
+  useEffect(() => {
+    const container = world.current;
+    if (!container) return;
+    const loadPreviews = () => {
+      for (const image of container.querySelectorAll<HTMLImageElement>('[data-preview-src]')) {
+        image.srcset = image.getAttribute('data-preview-srcset') ?? '';
+        image.src = image.getAttribute('data-preview-src') ?? '';
+      }
+    };
+    if (!('IntersectionObserver' in window)) {
+      loadPreviews();
+      return;
+    }
+    const preference = matchMedia('(prefers-reduced-motion: no-preference)');
+    let requested = false;
+    let inRange = false;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    function load() {
+      if (!inRange || requested || !preference.matches || !('ResizeObserver' in window)) return;
+      requested = true;
+      void import('@/lib/project-spiral').then(({ startProjectSpiral }) => {
+        if (!disposed) cleanup = startProjectSpiral(container!);
+      }).catch(() => {
+        delete container!.dataset.helix;
+      });
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      inRange = true;
+      observer.disconnect();
+      loadPreviews();
+      load();
+    }, { rootMargin: '140px 0px' });
+    observer.observe(container);
+    preference.addEventListener('change', load);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      preference.removeEventListener('change', load);
+      cleanup?.();
+    };
+  }, []);
+
+  function skip(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== archiveHash) history.pushState(null, '', archiveHash);
+    grid.current?.scrollIntoView({ behavior: 'instant' });
+    focusSection(archiveHash);
+  }
+
+  function open(project: Project, opener: HTMLButtonElement) {
+    if (world.current?.dataset.helix === 'active') grid.current?.scrollIntoView({ behavior: 'instant' });
+    setSelected({ project, opener });
+  }
 
   return (
-    <section className="section work-section" id="projects" aria-labelledby="work-title">
-      <div className="shell">
-        <SectionHeading id="work-title" label="Portfolio" description="Real businesses. Real solutions. Real impact.">
-          Selected <em>Client Work</em>
+    <section id="projects" className="section archive-section" aria-labelledby="work-title">
+      <div className="shell archive-intro">
+        <SectionHeading id="work-title" label="Portfolio" description="Client websites, applications, and technical projects. Open a folder to explore the work inside.">
+          Project <em>archive.</em>
         </SectionHeading>
-        {clients.length > 0 && (
-          <div className="work-list" role="group" data-featured={clients.length > 2} aria-label="Live client websites">
-            {clients.map((item) => <ClientCard key={item.id} project={item} onSelect={() => setProject(item)} />)}
+        <a className="text-button archive-skip" href={archiveHash} onClick={skip}><ArrowDown size={17} aria-hidden="true" /> Skip to project folders</a>
+      </div>
+      <div className="archive-world" ref={world}>
+        <div className="archive-helix" aria-hidden="true">
+          <div className="archive-stage">
+            <svg className="spiral-trail" focusable="false">
+              <defs>
+                <linearGradient id="project-trail-color" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0">
+                  <stop data-trail-tip stopColor={trailPalette[0]} stopOpacity=".06" />
+                  {pictured.map((project, index) => <stop key={project.id} data-trail-depth stopColor={trailPalette[index % trailPalette.length]} />)}
+                  <stop data-trail-tip stopColor={trailPalette[trailPalette.length - 1]} stopOpacity=".06" />
+                </linearGradient>
+                <path id="project-trail-curve" />
+              </defs>
+              <use href="#project-trail-curve" className="spiral-trail-halo" />
+              <use href="#project-trail-curve" className="spiral-trail-core" />
+            </svg>
+            <span className="spiral-trail-pulse" />
+            {pictured.map((project) => <div key={project.id} className="spiral-slide" data-spiral-project={project.id} data-folder-project={project.id}><FolderArt project={project} transfer /></div>)}
           </div>
-        )}
-        <div className="archive" id="project-archive" tabIndex={-1}>
-          <div className="archive-heading">
-            <h3>Project archive</h3>
-            {github && <a className="text-button" href={github.url + '?tab=repositories'} target="_blank" rel="noreferrer"><GithubIcon size={16} aria-hidden="true" /> GitHub repositories</a>}
-          </div>
-          <ul className="archive-list">
-            {archive.map((item) => (
-              <li key={item.id}>
-                <button type="button" onClick={() => setProject(item)}>
-                  <span>{item.title}<small>{item.subtitle}</small></span>
-                  <span className="archive-category">{item.category}</span>
-                  <FileText size={18} aria-hidden="true" />
-                  <span className="sr-only">Case study</span>
+        </div>
+        <div className="archive-runway" aria-hidden="true" />
+        <div id="project-archive" className="shell archive-folders" ref={grid}>
+          <h3 className="sr-only">Project folders</h3>
+          <ul className="folder-grid">
+            {projects.map((project) => (
+              <li key={project.id}>
+                <button type="button" className="folder-button" data-folder-project={project.id} aria-haspopup="dialog" aria-expanded={selected?.project.id === project.id}
+                  onClick={(event) => open(project, event.currentTarget)}>
+                  <span className="folder-slot" data-folder-slot={project.id} data-pictured={Boolean(project.screenshots?.length)}><FolderArt project={project} /></span>
+                  <span className="folder-name">{project.title}</span>
+                  <span className="folder-subtitle">{project.subtitle}</span>
                 </button>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      {project && <CaseStudy project={project} onClose={() => setProject(null)} />}
+      {selected && <ProjectWindow project={selected.project} opener={selected.opener} onClose={() => setSelected(null)} />}
     </section>
   );
 }

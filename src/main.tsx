@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import '@/styles/globals.css';
 import '@/styles/hero.css';
 import '@/styles/sections.css';
+import '@/styles/project-archive.css';
 import '@/styles/dialogs.css';
 import App from '@/App';
 

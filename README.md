@@ -8,7 +8,7 @@ The existing public portfolio is listed in the project's GitHub repository. This
 
 ![Utsav Raj’s portfolio homepage](docs/refinement/desktop-home.webp)
 
-[Mobile homepage](docs/refinement/mobile-home.webp) · [Client showcase](docs/refinement/desktop-work.webp) · [Career milestone](docs/refinement/desktop-journey.webp) · [Mobile navigation](docs/refinement/mobile-menu.webp)
+[Mobile homepage](docs/refinement/mobile-home.webp) · [Project folders](docs/project-archive/desktop-folders.webp) · [Spiral preview](docs/project-archive/spiral-preview.webp) · [Career milestone](docs/refinement/desktop-journey.webp)
 
 ## Homepage design
 
@@ -19,7 +19,7 @@ The hero uses responsive AVIF images with WebP fallbacks and CSS for its entranc
 ## Features
 
 - Editorial homepage with a responsive portrait, concise professional introduction, and direct links to work, contact, GitHub and LinkedIn.
-- A seven-site live client showcase and a project archive with accessible case studies, screenshots, and implementation details.
+- A reversible screenshot spiral that unfolds into 13 individual project folders, with case studies and seven live client websites.
 - Category-based technology explorer, developer dashboard, education and experience timeline, certifications, and achievements.
 - A command palette available through Ctrl+K or Cmd+K, plus a terminal with command history, autocomplete, and portfolio information.
 - A copyable email address, verified portfolio links, and an optional EmailJS contact form.
@@ -66,7 +66,7 @@ The EmailJS template receives `name`, `email`, `subject`, and `message`. Add you
 | `src/components/sections` | Portfolio sections, case studies, dashboard, terminal, and contact |
 | `src/components/ui` | Shared monogram, headings, icons, and native dialog |
 | `src/lib/data.ts` and `src/lib/project-details.ts` | Portfolio information, links, and case-study content |
-| `src/lib/animations.ts` | Desktop GSAP interactions and Lenis scroll behavior |
+| `src/lib/animations.ts` and `src/lib/project-spiral.ts` | Desktop Lenis scrolling and the project spiral's scroll geometry |
 | `src/styles` | Digital Intelligence design tokens, layout, responsive behavior, and dialogs |
 | `public` | Responsive WebP assets, self-hosted fonts and licenses, and discovery assets |
 | `src/entry-server.tsx` and `scripts/prerender.mjs` | Build-time rendering of the homepage into static HTML |
@@ -82,4 +82,4 @@ If the domain changes, update the canonical URL, Open Graph and Person URLs in `
 
 ## Validation
 
-Lint, strict TypeScript, the production build, and Chromium browser checks passed at all requested widths. The [refinement report](docs/refinement/report.md) includes verified client links, screenshots, the before-and-after Lighthouse results, and the remaining verification items.
+Lint, strict TypeScript, the production build, and Chromium browser checks passed at all requested widths. The [project archive report](docs/project-archive/report.md) covers the new interaction, screenshots, and Lighthouse measurements. The [earlier refinement report](docs/refinement/report.md) lists the verified client links and prior website changes.

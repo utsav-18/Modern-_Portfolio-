@@ -102,7 +102,7 @@ export const projects: Project[] = [
     category: 'Freelance',
     githubUrl: 'https://github.com/utsav-18/Industrial-Website-',
     liveUrl: 'https://industrialwebsite.vercel.app/',
-    image: '/projects-img/hari.webp',
+    screenshots: ['/projects-img/hari.webp'],
   },
   {
     id: 'savitri-dental',
@@ -113,7 +113,7 @@ export const projects: Project[] = [
     category: 'Freelance',
     githubUrl: 'https://github.com/Muskan-3/Healthcare-website',
     liveUrl: 'https://www.drreemashukla.com/',
-    image: '/projects-img/health-care.webp',
+    screenshots: ['/projects-img/health-care.webp'],
   },
   {
     id: 'parth-rahi',
@@ -124,7 +124,7 @@ export const projects: Project[] = [
     category: 'Freelance',
     githubUrl: 'https://github.com/utsav-18/ParthRahi',
     liveUrl: 'https://www.parthrahi.com/',
-    image: '/projects-img/parthrahi.webp',
+    screenshots: ['/projects-img/parthrahi.webp'],
   },
   {
     id: 'aayrah-tech',
@@ -137,7 +137,7 @@ export const projects: Project[] = [
     client: 'Aayrah Tech',
     liveStatus: 'Published landing page',
     liveUrl: 'https://workshop.aayrahtech.com/',
-    image: '/projects-img/aayrah.webp',
+    screenshots: ['/projects-img/aayrah.webp'],
   },
   {
     id: 'kvs-kabaddi',
@@ -147,7 +147,7 @@ export const projects: Project[] = [
     techStack: ['Python', 'Flask', 'HTML', 'CSS', 'JavaScript', 'Razorpay'],
     category: 'Freelance',
     githubUrl: 'https://github.com/utsav-18/Kabaddi-Academy',
-    image: '/projects-img/kvs.webp',
+    screenshots: ['/projects-img/kvs.webp'],
   },
   {
     id: 'optimize-arpit',
@@ -158,7 +158,7 @@ export const projects: Project[] = [
     category: 'Freelance',
     githubUrl: 'https://github.com/utsav-18/The_Portfolio',
     liveUrl: 'https://optimizewitharpit.com/',
-    image: '/projects-img/arpit.webp',
+    screenshots: ['/projects-img/arpit.webp'],
   },
   {
     id: 'industrial-lubrication',
@@ -170,7 +170,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/Muskan-3/Industrial_lubrication_system',
     client: 'NIKS Lubrication Pump Systems',
     liveUrl: 'https://nikslubrication.in/',
-    image: '/projects-img/lub.webp',
+    screenshots: ['/projects-img/lub.webp'],
   },
   {
     id: 'mini-airbnb',
@@ -181,7 +181,7 @@ export const projects: Project[] = [
     category: 'Full Stack',
     githubUrl: 'https://github.com/utsav-18/Mini-Airbnb',
     liveUrl: 'https://mini-airbnb-izxb.onrender.com',
-    image: '/projects-img/airbnb.webp',
+    screenshots: ['/projects-img/airbnb.webp'],
   },
   {
     id: 'law-firm',
@@ -193,7 +193,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/utsav-18/law-firm',
     liveStatus: 'Published preview',
     liveUrl: 'https://689d714ec7f21fab5bc44ccf--lawlfirm.netlify.app/',
-    image: '/projects-img/lawfirm.webp',
+    screenshots: ['/projects-img/lawfirm.webp'],
   },
   {
     id: 'urban-guardian-ai',
