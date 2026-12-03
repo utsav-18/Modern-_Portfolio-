@@ -8,6 +8,11 @@
 .case-header h2 { font-size: clamp(2rem, 5.5vw, 4.3rem); letter-spacing: -.06em; }
 .case-header > p:last-child { margin-top: .55rem; }
 .case-study > .project-image { border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .case-study[open] .case-header h2 { animation: detail-in .48s var(--ease) .06s backwards; }
+  .case-study[open] .case-header > p:last-child { animation: detail-in .46s var(--ease) .12s backwards; }
+  .case-study[open] > .project-image { animation: image-in .58s var(--ease) .14s backwards; }
+}
 .case-body { display: grid; gap: 1rem; padding: clamp(1.15rem, 4vw, 2.5rem); }
 .case-body h3 { font-size: 1.35rem; margin-bottom: .3rem; }
 .case-status { color: var(--accent); font: .78rem var(--mono); }

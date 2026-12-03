@@ -69,12 +69,12 @@ function ClientCard({ project, onSelect }: { project: Project; onSelect: () => v
   return (
     <article className="work-feature">
       {project.image && (
-        <button className="work-preview" type="button" aria-label={`Open ${project.title} case study`} onClick={onSelect} data-reveal="image">
+        <button className="work-preview" type="button" aria-label={`Open ${project.title} case study`} onClick={onSelect} data-reveal="project">
           <span className="preview-window" aria-hidden="true"><i /><i /><i /></span>
           <span className="preview-viewport"><ProjectImage project={project} /></span>
         </button>
       )}
-      <div className="work-copy">
+      <div className="work-copy" data-reveal="project">
         <div className="work-meta">
           <p className="micro">{project.subtitle}</p>
           <span className="work-status">{project.liveStatus ?? 'Live website'}</span>

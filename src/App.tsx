@@ -44,7 +44,7 @@ export default function App() {
     const observe = (entries: IntersectionObserverEntry[], observer: IntersectionObserver) => {
       for (const { target, isIntersecting, boundingClientRect } of entries) {
         if (!isIntersecting) continue;
-        if (motion.matches && boundingClientRect.top > window.innerHeight * 0.38) target.classList.add('is-revealed');
+        if (motion.matches && boundingClientRect.top >= 0) target.classList.add('is-revealed');
         observer.unobserve(target);
       }
     };

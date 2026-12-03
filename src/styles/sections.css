@@ -232,6 +232,14 @@
 .credential-highlight .micro { color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
+  .work-preview.is-revealed .preview-viewport { animation: image-in .7s var(--ease) backwards; }
+  .work-copy.is-revealed .work-meta { animation: detail-in .42s var(--ease) backwards; }
+  .work-copy.is-revealed h3 { animation: detail-in .52s var(--ease) .08s backwards; }
+  .timeline-milestone.is-revealed::after {
+    content: ''; position: absolute; left: -.36rem; top: .85rem; width: .65rem; height: .65rem;
+    border: 1px solid var(--accent); border-radius: 50%; pointer-events: none;
+    animation: milestone-ring .72s var(--ease) .15s both;
+  }
   .skill-list li { animation: skill-enter .28s var(--ease) both; animation-delay: calc(var(--skill-index, 0) * .036s); }
   .skill-list li { transition: transform .2s var(--ease), border-color .2s; }
 }
@@ -239,6 +247,10 @@
   .skill-list li:hover { transform: translateY(-2px); border-color: var(--line-bright); }
 }
 @keyframes skill-enter { from { opacity: .68; translate: 0 .22rem; } }
+@keyframes milestone-ring {
+  from { opacity: .85; scale: 1; }
+  to { opacity: 0; scale: 2.75; }
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .timeline { position: relative; }

@@ -158,21 +158,38 @@
   transition: color .2s;
 }
 
-.hero-explore:hover { color: var(--accent-bright); }
+.hero-explore:is(:hover, :focus-visible) { color: var(--accent-bright); }
 .hero-explore svg { color: var(--accent); transition: transform .25s var(--ease); }
-.hero-explore:hover svg { transform: translateY(.15rem); }
+.hero-explore:is(:hover, :focus-visible) svg { transform: translateY(.15rem); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1, .hero-role, .hero-introduction, .hero-actions, .hero-links { animation: hero-intro-in .62s var(--ease) both; }
-  .hero-role { animation-delay: .045s; }
-  .hero-introduction { animation-delay: .09s; }
-  .hero-actions { animation-delay: .13s; }
-  .hero-links { animation-delay: .17s; }
-  .hero-photo { animation: hero-photo-in .77s var(--ease) both; }
+  .hero :is(.hero-availability, h1, .hero-role, .hero-introduction, .hero-actions, .hero-links, figcaption, .hero-explore) {
+    animation: detail-in .62s var(--ease) var(--hero-delay, 0s) backwards;
+  }
+  .hero h1 { --hero-delay: .04s; }
+  .hero-role { --hero-delay: .09s; }
+  .hero-introduction { --hero-delay: .14s; }
+  .hero-actions { --hero-delay: .19s; }
+  .hero-links { --hero-delay: .23s; }
+  .hero figcaption { --hero-delay: .28s; }
+  .hero-explore { --hero-delay: .34s; }
+  .hero-photo { animation: hero-photo-in .72s var(--ease) backwards; }
+  .hero-footer { position: relative; }
+  .hero-footer::before {
+    content: ''; position: absolute; inset: -1px 0 auto; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, var(--accent), transparent 85%); transform-origin: left;
+    animation: hero-rule-in .9s var(--ease) .2s both;
+  }
+  .hero-explore svg { animation: hero-cue .54s var(--ease) .68s; }
 }
 
-@keyframes hero-intro-in { from { opacity: .74; transform: translateY(.26rem); } }
-@keyframes hero-photo-in { from { opacity: .82; transform: translateY(.34rem); } }
+@keyframes hero-photo-in { from { opacity: .9; translate: 0 .45rem; } }
+@keyframes hero-rule-in {
+  from { opacity: 0; transform: scaleX(0); }
+  55% { opacity: .65; }
+  to { opacity: 0; transform: scaleX(1); }
+}
+@keyframes hero-cue { 45% { translate: 0 .23rem; } }
 
 @supports (animation-timeline: view()) {
   @media (min-width: 821px) and (prefers-reduced-motion: no-preference) {

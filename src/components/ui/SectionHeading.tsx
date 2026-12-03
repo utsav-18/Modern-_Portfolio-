@@ -12,7 +12,7 @@ export default function SectionHeading({ label, id, children, description }: {
   description?: string;
 }) {
   return (
-    <header className="section-heading" data-reveal>
+    <header className="section-heading" data-reveal="heading">
       <div><SectionLabel>{label}</SectionLabel><h2 id={id}>{children}</h2></div>
       {description && <p className="section-intro">{description}</p>}
     </header>
