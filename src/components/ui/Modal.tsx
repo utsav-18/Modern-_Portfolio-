@@ -27,7 +27,6 @@ export default function Modal({ label, onClose, children, className = '' }: {
       ref={ref}
       className={`dialog ${className}`}
       aria-label={label}
-      data-lenis-prevent
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => {
         if (event.target !== event.currentTarget) return;

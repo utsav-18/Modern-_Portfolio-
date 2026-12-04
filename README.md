@@ -66,12 +66,12 @@ The EmailJS template receives `name`, `email`, `subject`, and `message`. Add you
 | `src/components/sections` | Portfolio sections, case studies, dashboard, terminal, and contact |
 | `src/components/ui` | Shared monogram, headings, icons, and native dialog |
 | `src/lib/data.ts` and `src/lib/project-details.ts` | Portfolio information, links, and case-study content |
-| `src/lib/animations.ts` and `src/lib/project-spiral.ts` | Desktop Lenis scrolling and the project spiral's scroll geometry |
+| `src/lib/scroll-frame.ts` and `src/lib/project-spiral.ts` | Shared native-scroll updates and the project spiral's geometry |
 | `src/styles` | Digital Intelligence design tokens, layout, responsive behavior, and dialogs |
 | `public` | Responsive WebP assets, self-hosted fonts and licenses, and discovery assets |
 | `src/entry-server.tsx` and `scripts/prerender.mjs` | Build-time rendering of the homepage into static HTML |
 
-React, TypeScript, and Vite power the app. GSAP and Lenis handle desktop motion, Framer Motion handles the terminal entrance, Lucide supplies interface icons, and EmailJS delivers messages when configured. Fonts are bundled locally as WOFF2. The refinement adds no npm dependencies.
+React, TypeScript, and Vite power the app. The archive and header share one native-scroll update, CSS handles folder interactions, and Web Animations handles the selected screenshot transition. Framer Motion handles the terminal entrance, Lucide supplies interface icons, and EmailJS delivers messages when configured. Fonts are bundled locally as WOFF2.
 
 ## Vercel deployment
 
@@ -82,4 +82,4 @@ If the domain changes, update the canonical URL, Open Graph and Person URLs in `
 
 ## Validation
 
-Lint, strict TypeScript, the production build, and Chromium browser checks passed at all requested widths. The [project archive report](docs/project-archive/report.md) covers the new interaction, screenshots, and Lighthouse measurements. The [earlier refinement report](docs/refinement/report.md) lists the verified client links and prior website changes.
+Lint, strict TypeScript, the production build, and browser checks passed. The [motion and performance audit](docs/project-archive/motion.md) covers the interaction fixes, browser testing, and before-and-after measurements. The [earlier refinement report](docs/refinement/report.md) lists the verified client links and prior website changes.

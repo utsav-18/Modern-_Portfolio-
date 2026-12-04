@@ -2,6 +2,7 @@
 import { Command, Menu, X } from 'lucide-react';
 import { navLinks, siteConfig } from '@/lib/data';
 import { focusSection } from '@/lib/navigation';
+import { requestScrollFrame, subscribeToScrollFrame } from '@/lib/scroll-frame';
 import Monogram from '@/components/ui/Monogram';
 
 function NavigationLinks({ active, onNavigate }: { active: string; onNavigate?: (href: string) => void }) {
@@ -16,35 +17,44 @@ export default function Navbar({ onCommand }: { onCommand: () => void }) {
   const [active, setActive] = useState('');
   const [open, setOpen] = useState(false);
   const mobileMenu = useRef<HTMLDialogElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let frame = 0;
     const sections = navLinks.map(({ href }) => document.querySelector(href));
     const desktop = matchMedia('(min-width: 761px)');
     const menu = mobileMenu.current;
     const resizeMenu = () => { if (desktop.matches) menu?.close(); };
-    const update = () => {
-      frame = 0;
-      const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const atEnd = window.scrollY >= total - 2;
-      const index = atEnd ? navLinks.length - 1 : sections.findLastIndex((section) =>
-        section !== null && section.getBoundingClientRect().top <= window.innerHeight * 0.36,
-      );
-      setActive(navLinks[index]?.href ?? '');
-      document.documentElement.style.setProperty('--page-progress', String(window.scrollY / total));
+    let layoutChanged = true;
+    let pageHeight = 0;
+    let sectionTops: number[] = [];
+    let previous = '';
+    const measure = () => {
+      layoutChanged = true;
+      requestScrollFrame();
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    const unsubscribe = subscribeToScrollFrame((scrollTop, viewportHeight) => {
+      if (layoutChanged) {
+        sectionTops = sections.map((section) => section ? section.getBoundingClientRect().top + scrollTop : Infinity);
+        pageHeight = document.documentElement.scrollHeight;
+        layoutChanged = false;
+      }
+      const total = Math.max(1, pageHeight - viewportHeight);
+      const index = scrollTop >= total - 2 ? navLinks.length - 1 : sectionTops.findLastIndex((top) => top <= scrollTop + viewportHeight * .36);
+      const href = navLinks[index]?.href ?? '';
+      if (href !== previous) {
+        previous = href;
+        setActive(href);
+      }
+      progress.current?.style.setProperty('--page-progress', String(Math.min(1, scrollTop / total)));
+    });
+    window.addEventListener('resize', measure);
     desktop.addEventListener('change', resizeMenu);
-    const observer = new ResizeObserver(schedule);
-    observer.observe(document.body);
+    const observer = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
+    observer?.observe(document.body);
     return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      unsubscribe();
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
       desktop.removeEventListener('change', resizeMenu);
     };
   }, []);
@@ -87,7 +97,6 @@ export default function Navbar({ onCommand }: { onCommand: () => void }) {
         </div>
       </nav>
       <dialog ref={mobileMenu} className="mobile-nav-panel" id="mobile-navigation" aria-labelledby="mobile-navigation-title"
-        data-lenis-prevent
         onClose={(event) => { if (!event.currentTarget.open) setOpen(false); }}
         onCancel={(event) => { event.preventDefault(); closeMenu(); }}
         onClick={(event) => {
@@ -110,7 +119,7 @@ export default function Navbar({ onCommand }: { onCommand: () => void }) {
           <Command size={17} aria-hidden="true" /> Command palette
         </button>
       </dialog>
-      <div className="page-progress" aria-hidden="true" />
+      <div ref={progress} className="page-progress" aria-hidden="true" />
     </header>
   );
 }

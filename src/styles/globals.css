@@ -43,7 +43,11 @@
   --gutter: clamp(1.25rem, 5.3vw, 5.5rem);
   --section-space: clamp(4.75rem, 9vw, 9rem);
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --page-progress: 0;
+  --motion-control: 200ms;
+  --motion-folder: 320ms;
+  --motion-panel: 360ms;
+  --motion-flight-open: 520ms;
+  --motion-flight-close: 420ms;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -78,7 +82,7 @@ p { color: var(--muted); }
 .eyebrow svg { flex: 0 0 auto; }
 .micro { color: var(--dim); }
 .button, .text-button, .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: .56rem; }
-.button { min-height: 3.15rem; padding: .7rem 1.15rem; border: 1px solid transparent; border-radius: .42rem; font-weight: 700; line-height: 1.15; transition: background .2s, color .2s, border-color .2s, box-shadow .2s; }
+.button { min-height: 3.15rem; padding: .7rem 1.15rem; border: 1px solid transparent; border-radius: .42rem; font-weight: 700; line-height: 1.15; transition: background var(--motion-control), color var(--motion-control), border-color var(--motion-control), box-shadow var(--motion-control); }
 .button-primary { background: var(--accent); color: var(--ink); box-shadow: 0 3px 24px #8b5cf626; }
 .button-primary:hover { background: var(--accent-bright); box-shadow: 0 3px 28px #8b5cf64f; }
 .button-secondary { background: #181220ab; border-color: var(--line-bright); color: var(--text); }
@@ -146,7 +150,7 @@ p { color: var(--muted); }
 .mobile-nav-panel :focus-visible { outline-offset: -2px; }
 
 .page-progress { position: absolute; bottom: 0; inset-inline: .6rem; height: 1px; overflow: hidden; pointer-events: none; }
-.page-progress::before { content: ''; display: block; height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(var(--page-progress)); }
+.page-progress::before { content: ''; display: block; height: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(var(--page-progress, 0)); }
 
 .boot-signal { display: none; }
 html[data-boot] .boot-signal { display: flex; align-items: center; gap: .55rem; position: fixed; z-index: 4; right: var(--gutter); top: 5.85rem; padding: .45rem .7rem .55rem; background: #16101f; border: 1px solid var(--line); border-radius: .3rem; pointer-events: none; color: var(--accent-bright); font: .73rem var(--mono); animation: boot-in .22s var(--ease) both; }

@@ -1,3 +1,5 @@
+import { requestScrollFrame, subscribeToScrollFrame } from './scroll-frame';
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const interpolate = (from: number, to: number, amount: number) => from + (to - from) * amount;
 const smooth = (value: number) => {
@@ -22,6 +24,10 @@ function curveThrough(points: Point[]) {
   return path;
 }
 
+function updateVariable(element: HTMLElement | SVGElement, name: string, value: string) {
+  if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
+}
+
 export function startProjectSpiral(world: HTMLElement) {
   const stage = world.querySelector<HTMLElement>('.archive-stage');
   const runway = world.querySelector<HTMLElement>('.archive-runway');
@@ -29,21 +35,25 @@ export function startProjectSpiral(world: HTMLElement) {
   if (!stage || !runway || !grid) return;
 
   const slots = new Map(Array.from(grid.querySelectorAll<HTMLElement>('[data-folder-slot]'), (slot) => [slot.dataset.folderSlot, slot]));
-  const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-spiral-project]')).flatMap((layer) => {
+  const desktopSlides = Array.from(stage.querySelectorAll<HTMLElement>('[data-spiral-project]')).flatMap((layer) => {
     const slot = slots.get(layer.dataset.spiralProject);
     const charge = layer.querySelector<HTMLElement>('.folder-transfer');
     return slot ? [{ layer, slot, charge, x: 0, y: 0, width: 0, height: 0 }] : [];
   });
-  if (!slides.length) return;
+  if (!desktopSlides.length) return;
+  const mobileSlides = desktopSlides.filter(({ layer }) => layer.hasAttribute('data-compact-preview'));
   const trail = stage.querySelector<SVGSVGElement>('.spiral-trail');
   const trailPath = trail?.querySelector('path');
   const pulse = stage.querySelector<HTMLElement>('.spiral-trail-pulse');
   const trailGradient = trail?.querySelector('linearGradient');
-  const trailStops = Array.from(trailGradient?.querySelectorAll('[data-trail-depth]') ?? []).slice(0, slides.length);
+  const trailStops = Array.from(trailGradient?.querySelectorAll('[data-trail-depth]') ?? []);
   const tips = trailGradient?.querySelectorAll('[data-trail-tip]');
 
   const preference = matchMedia('(prefers-reduced-motion: no-preference)');
-  let frame = 0;
+  const mobile = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
+  // Some Android versions expose touch points in landscape while reporting no primary pointer.
+  const touchLandscape = matchMedia('(max-width: 980px) and (hover: none)');
+  const isCompact = () => mobile.matches || (navigator.maxTouchPoints > 0 && touchLandscape.matches);
   let start = 0;
   let distance = 0;
   let stageWidth = 0;
@@ -51,16 +61,21 @@ export function startProjectSpiral(world: HTMLElement) {
   let progress = -1;
   let needsMeasurement = true;
   let gradientFrame = -1;
+  let resizePosition: { progress: number; hash: string } | undefined;
 
-  function render() {
-    frame = 0;
+  function render(scrollTop: number) {
     if (!world.dataset.helix || document.hidden) return;
+    if (!needsMeasurement && (progress === 0 && scrollTop <= start || progress === 1 && scrollTop >= start + distance)) return;
+    const compact = isCompact();
+    const slides = compact && mobileSlides.length ? mobileSlides : desktopSlides;
     if (needsMeasurement) {
       // Read the settled grid once. During scrolling the sticky stage and the grid are separated only by the remaining runway.
       const stageBox = stage!.getBoundingClientRect();
       const gridBox = grid!.getBoundingClientRect();
       const top = Number.parseFloat(getComputedStyle(stage!).top);
-      start = world.getBoundingClientRect().top + scrollY - top;
+      const holdPosition = resizePosition?.hash === location.hash ? resizePosition.progress : undefined;
+      resizePosition = undefined;
+      start = world.getBoundingClientRect().top + scrollTop - top;
       distance = runway!.offsetHeight;
       stageWidth = stageBox.width;
       stageHeight = stageBox.height;
@@ -74,23 +89,27 @@ export function startProjectSpiral(world: HTMLElement) {
         slide.height = box.height;
       }
       for (const { layer, width } of slides) layer.style.width = `${width}px`;
+      if (holdPosition !== undefined) {
+        scrollTo({ top: start + distance * holdPosition, behavior: 'instant' });
+        scrollTop = scrollY;
+      }
       needsMeasurement = false;
       progress = -1;
       gradientFrame = -1;
     }
     if (!distance || !stageWidth || !stageHeight) return;
 
-    const remaining = Math.max(0, start + distance - scrollY);
+    const remaining = Math.max(0, start + distance - scrollTop);
     const next = clamp(1 - remaining / distance);
     if (progress === next) return;
     progress = next;
-    world.dataset.helix = progress === 1 ? 'settled' : 'active';
+    const phase = progress === 1 ? 'settled' : 'active';
+    if (world.dataset.helix !== phase) world.dataset.helix = phase;
     if (progress === 1) return;
 
-    grid!.style.setProperty('--folder-captions', smooth((progress - .83) / .15).toFixed(3));
-    stage!.style.setProperty('--spiral-light', (1 - smooth((progress - .7) / .29)).toFixed(3));
+    updateVariable(grid!, '--folder-captions', smooth((progress - .83) / .15).toFixed(3));
+    updateVariable(stage!, '--spiral-light', (1 - smooth((progress - .7) / .29)).toFixed(3));
 
-    const compact = stageWidth <= 760;
     const expand = smooth(progress / .56);
     const radius = compact
       ? interpolate(stageWidth * .10, stageWidth * .27, expand)
@@ -132,16 +151,19 @@ export function startProjectSpiral(world: HTMLElement) {
 
     for (const [index, slide] of slides.entries()) {
       const { x, y, depth, facing, open, pack, scale } = project(index, slide);
-      slide.layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) perspective(850px) rotateY(${(facing * (compact ? -34 : -50) * (1 - open)).toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      const facingTransform = compact ? '' : ` perspective(850px) rotateY(${(facing * -50 * (1 - open)).toFixed(2)}deg)`;
+      slide.layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)${facingTransform} scale(${scale.toFixed(3)})`;
       slide.layer.style.opacity = interpolate(.54 + depth * .46, 1, open).toFixed(3);
-      slide.layer.style.zIndex = `${Math.round(depth * 20) + 1}`;
-      slide.layer.style.setProperty('--folder-pack', pack.toFixed(3));
-      if (slide.charge) slide.charge.style.opacity = (smooth(pack / .42) * (1 - smooth((pack - .55) / .45))).toFixed(3);
+      const depthOrder = `${Math.round(depth * 20) + 1}`;
+      if (slide.layer.style.zIndex !== depthOrder) slide.layer.style.zIndex = depthOrder;
+      updateVariable(slide.layer, '--folder-pack', pack.toFixed(3));
+      const charge = (smooth(pack / .42) * (1 - smooth((pack - .55) / .45))).toFixed(3);
+      if (slide.charge && slide.charge.style.opacity !== String(+charge)) slide.charge.style.opacity = charge;
     }
 
     if (!trail || !trailPath) return;
     const trailOpacity = 1 - smooth((progress - .65) / .29);
-    trail.style.setProperty('--trail-opacity', trailOpacity.toFixed(3));
+    updateVariable(trail, '--trail-opacity', trailOpacity.toFixed(3));
     if (pulse) pulse.style.opacity = (trailOpacity * .84).toFixed(3);
     if (trailOpacity === 0) return;
     const subdivisions = compact ? 2 : 3;
@@ -162,7 +184,7 @@ export function startProjectSpiral(world: HTMLElement) {
     const nextGradientFrame = Math.round(progress * 24);
     if (nextGradientFrame === gradientFrame) return;
     gradientFrame = nextGradientFrame;
-    const anchors = trailStops.map((_, index) => middle[index * subdivisions]).sort((a, b) => a.y - b.y);
+    const anchors = trailStops.map((_, index) => sample(last * index / Math.max(1, trailStops.length - 1))).sort((a, b) => a.y - b.y);
     const topTip = Math.min(anchors[0]?.y ?? 0, head[0].y);
     const bottomTip = Math.max(anchors.at(-1)?.y ?? stageHeight, tail[tail.length - 1].y);
     tips?.[0]?.setAttribute('offset', clamp(topTip / stageHeight).toFixed(3));
@@ -174,15 +196,25 @@ export function startProjectSpiral(world: HTMLElement) {
     });
   }
 
-  function schedule() {
-    if (frame || !world.dataset.helix || document.hidden) return;
-    if (!needsMeasurement && (progress === 0 && scrollY <= start || progress === 1 && scrollY >= start + distance)) return;
-    frame = requestAnimationFrame(render);
-  }
-
   function measure() {
     needsMeasurement = true;
-    schedule();
+    requestScrollFrame();
+  }
+
+  function syncProfile() {
+    const priorEnd = start + distance;
+    const priorProgress = progress;
+    world.toggleAttribute('data-compact-helix', isCompact());
+    measure();
+    if (world.dataset.helix && priorProgress === 1 && scrollY >= priorEnd && location.hash === '#project-archive') {
+      grid!.scrollIntoView({ behavior: 'instant' });
+    }
+  }
+
+  function onViewportResize() {
+    if (Math.abs(innerWidth - stageWidth) <= 1) return;
+    if (progress > 0 && progress < 1) resizePosition ??= { progress, hash: location.hash };
+    measure();
   }
 
   function syncPreference() {
@@ -201,25 +233,28 @@ export function startProjectSpiral(world: HTMLElement) {
       if (shift > 0) scrollTo({ top: scrollY + shift, behavior: 'instant' });
     }
     needsMeasurement = true;
-    render();
+    render(scrollY);
   }
 
   const resize = new ResizeObserver(measure);
   resize.observe(stage);
   resize.observe(grid);
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', measure);
-  document.addEventListener('visibilitychange', schedule);
+  const unsubscribe = subscribeToScrollFrame(render);
+  window.addEventListener('resize', onViewportResize);
   preference.addEventListener('change', syncPreference);
+  mobile.addEventListener('change', syncProfile);
+  touchLandscape.addEventListener('change', syncProfile);
+  syncProfile();
   syncPreference();
 
   return () => {
-    cancelAnimationFrame(frame);
     resize.disconnect();
-    window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', measure);
-    document.removeEventListener('visibilitychange', schedule);
+    unsubscribe();
+    window.removeEventListener('resize', onViewportResize);
     preference.removeEventListener('change', syncPreference);
+    mobile.removeEventListener('change', syncProfile);
+    touchLandscape.removeEventListener('change', syncProfile);
     delete world.dataset.helix;
+    delete world.dataset.compactHelix;
   };
 }

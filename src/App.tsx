@@ -22,25 +22,12 @@ export default function App() {
     const container = root.current;
     if (!container) return;
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    const desktop = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px)');
     const scrollTarget = () => {
       const hash = window.location.hash.slice(1);
       if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' });
     };
     if (window.location.hash) scrollTarget();
 
-    let dispose: (() => void) | undefined;
-    let destroyed = false;
-    let requested = false;
-    const loadMotion = () => {
-      if (!motion.matches || !desktop.matches || requested) return;
-      requested = true;
-      void import('@/lib/animations').then(({ startMotion }) => {
-        if (!destroyed) dispose = startMotion();
-      }).catch(() => {
-        requested = false;
-      });
-    };
     const observe = (entries: IntersectionObserverEntry[], observer: IntersectionObserver) => {
       for (const { target, isIntersecting, boundingClientRect } of entries) {
         if (!isIntersecting) continue;
@@ -48,8 +35,8 @@ export default function App() {
         observer.unobserve(target);
       }
     };
-    const observer = new IntersectionObserver(observe, { threshold: 0.13 });
-    container.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(observe, { threshold: 0.13 }) : null;
+    container.querySelectorAll('[data-reveal]').forEach((element) => observer?.observe(element));
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         // Keep the current native modal, including project case studies, on top.
@@ -61,19 +48,8 @@ export default function App() {
       }
     };
     window.addEventListener('keydown', handleShortcut);
-    desktop.addEventListener('change', loadMotion);
-    motion.addEventListener('change', loadMotion);
-    // Load decorative desktop motion only after the site's critical assets settle.
-    if (document.readyState === 'complete') loadMotion();
-    else window.addEventListener('load', loadMotion, { once: true });
-
     return () => {
-      destroyed = true;
-      dispose?.();
-      observer.disconnect();
-      desktop.removeEventListener('change', loadMotion);
-      motion.removeEventListener('change', loadMotion);
-      window.removeEventListener('load', loadMotion);
+      observer?.disconnect();
       window.removeEventListener('keydown', handleShortcut);
     };
   }, []);

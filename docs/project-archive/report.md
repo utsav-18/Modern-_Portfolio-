@@ -1,6 +1,6 @@
 # Project archive
 
-The [lighting refinement](lighting.md) covers the illuminated trail, folder accents, and the latest performance comparison.
+The [motion and performance audit](motion.md) covers the illuminated trail, folder accents, touch-specific spiral, and latest browser measurements.
 
 The portfolio's Work section contains 13 individually named project folders. Nine authentic project screenshots form a compact helix, separate as it rotates, and settle into the matching folders. The same scroll calculation runs in reverse as visitors scroll upward. Skip to project folders goes directly to the grid, and reduced-motion visitors start with the grid in place.
 

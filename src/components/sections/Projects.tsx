@@ -1,20 +1,22 @@
-﻿import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { projects } from '@/lib/data';
 import { focusSection } from '@/lib/navigation';
 import type { Project } from '@/types';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { FolderArt } from './ProjectFolder';
-import ProjectWindow from './ProjectWindow';
+import ProjectWindow, { type FolderOrigin } from './ProjectWindow';
 
 const archiveHash = '#project-archive';
 const pictured = projects.filter((project) => project.screenshots?.length);
+const compactPreviews = new Set(pictured.slice(0, 6).map((project) => project.id));
 const trailPalette = ['#c994df', '#bea2f3', '#9eacfa', '#92c5e9', '#9bd9e5', '#a3c6f3', '#b0a6ee', '#c6a4e8', '#cf9ed6'];
 
 export default function Projects() {
   const world = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<{ project: Project; opener: HTMLButtonElement } | null>(null);
+  const [selected, setSelected] = useState<{ project: Project; opener: HTMLButtonElement; origin?: FolderOrigin } | null>(null);
+  const closeProject = useCallback(() => setSelected(null), []);
 
   useEffect(() => {
     const container = world.current;
@@ -70,7 +72,9 @@ export default function Projects() {
 
   function open(project: Project, opener: HTMLButtonElement) {
     if (world.current?.dataset.helix === 'active') grid.current?.scrollIntoView({ behavior: 'instant' });
-    setSelected({ project, opener });
+    const image = opener.querySelector<HTMLImageElement>('.folder-sheet img');
+    const origin = image?.complete && image.naturalWidth ? { rect: image.getBoundingClientRect(), src: image.currentSrc, scrollTop: scrollY } : undefined;
+    setSelected((current) => current ?? { project, opener, origin });
   }
 
   return (
@@ -97,7 +101,10 @@ export default function Projects() {
               <use href="#project-trail-curve" className="spiral-trail-core" />
             </svg>
             <span className="spiral-trail-pulse" />
-            {pictured.map((project) => <div key={project.id} className="spiral-slide" data-spiral-project={project.id} data-folder-project={project.id}><FolderArt project={project} transfer /></div>)}
+            {pictured.map((project) => (
+              <div key={project.id} className="spiral-slide" data-spiral-project={project.id} data-folder-project={project.id}
+                data-compact-preview={compactPreviews.has(project.id) ? '' : undefined}><FolderArt project={project} transfer /></div>
+            ))}
           </div>
         </div>
         <div className="archive-runway" aria-hidden="true" />
@@ -108,7 +115,8 @@ export default function Projects() {
               <li key={project.id}>
                 <button type="button" className="folder-button" data-folder-project={project.id} aria-haspopup="dialog" aria-expanded={selected?.project.id === project.id}
                   onClick={(event) => open(project, event.currentTarget)}>
-                  <span className="folder-slot" data-folder-slot={project.id} data-pictured={Boolean(project.screenshots?.length)}><FolderArt project={project} /></span>
+                  <span className="folder-slot" data-folder-slot={project.id} data-pictured={Boolean(project.screenshots?.length)}
+                    data-compact-preview={compactPreviews.has(project.id) ? '' : undefined}><FolderArt project={project} /></span>
                   <span className="folder-name">{project.title}</span>
                   <span className="folder-subtitle">{project.subtitle}</span>
                 </button>
@@ -117,7 +125,7 @@ export default function Projects() {
           </ul>
         </div>
       </div>
-      {selected && <ProjectWindow project={selected.project} opener={selected.opener} onClose={() => setSelected(null)} />}
+      {selected && <ProjectWindow project={selected.project} opener={selected.opener} origin={selected.origin} onClose={closeProject} />}
     </section>
   );
 }
