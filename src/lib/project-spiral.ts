@@ -125,7 +125,28 @@ export function startProjectSpiral(world: HTMLElement) {
   let touchTrailCleared = true;
   let touchImagesReady = false;
   let touchPreviewMode = false;
+  const imageLoads = new AbortController();
   let resizePosition: { progress: number; hash: string } | undefined;
+
+  function prepareTouchImages() {
+    const images = mobileSlides.flatMap(({ image }) => image ? [image] : []);
+    if (images.length !== mobileSlides.length) return;
+    let decoding = false;
+    const decodeWhenLoaded = () => {
+      if (decoding || !images.every((image) => image.complete && image.naturalWidth)) return;
+      decoding = true;
+      void Promise.all(images.map((image) => image.decode().catch(() => undefined))).then(() => {
+        if (imageLoads.signal.aborted) return;
+        touchImagesReady = images.every((image) => image.naturalWidth);
+        requestScrollFrame();
+      });
+    };
+    for (const image of images) {
+      if (!image.complete) image.addEventListener('load', decodeWhenLoaded, { once: true, signal: imageLoads.signal });
+      image.loading = 'eager';
+    }
+    decodeWhenLoaded();
+  }
 
   function render(scrollTop: number) {
     if (!world.dataset.helix || document.hidden) return;
@@ -146,10 +167,7 @@ export function startProjectSpiral(world: HTMLElement) {
       if (compact && !touchTrailRequested) {
         touchTrailRequested = true;
         touchTrail = createTouchTrail(stage!, trailStops.map((stop) => stop.getAttribute('stop-color') ?? '#b0a6ee'));
-        if (touchTrail) void Promise.all(mobileSlides.map(({ image }) => image?.decode().catch(() => undefined))).then(() => {
-          touchImagesReady = mobileSlides.every(({ image }) => image?.naturalWidth);
-          requestScrollFrame();
-        });
+        if (touchTrail) prepareTouchImages();
       }
       stage!.toggleAttribute('data-touch-trail', compact && Boolean(touchTrail));
       if (compact) touchTrail?.resize(stageWidth, stageHeight);
@@ -358,6 +376,7 @@ export function startProjectSpiral(world: HTMLElement) {
     preference.removeEventListener('change', syncPreference);
     mobile.removeEventListener('change', syncProfile);
     touchLandscape.removeEventListener('change', syncProfile);
+    imageLoads.abort();
     touchTrail?.remove();
     stage.removeAttribute('data-touch-trail');
     stage.removeAttribute('data-touch-previews');
