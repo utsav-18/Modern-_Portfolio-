@@ -9,7 +9,7 @@
 ## Rendering and interaction changes
 
 - Desktop keeps nine moving previews. The touch profile uses six previews, two-dimensional position and scale, a thinner trail treatment, and a shorter scroll runway. All 13 folders and seven live client links remain. The line and screenshots use the same projected positions and scroll progress.
-- Archived geometry is measured when the layout changes. Width changes during the sequence restore its last visible progress. When browser chrome changes height, the stage uses stable small-viewport units. The archive performs no drawing when the scroll is outside the active range.
+- The archive measures geometry when the layout changes. Width changes during the sequence restore its last visible progress. When browser chrome changes height, the stage uses stable small-viewport units. Drawing pauses outside the active range.
 - The edge highlight uses translation inside a fixed mask. Moving previews use a simple transfer highlight. Responsive 320-pixel WebP variants are loaded on approach. The nine smaller variants total 84.7 kB, compared with 145.1 kB for the 480-pixel set. The project window still uses the higher-resolution screenshot.
 - The screenshot transition takes its starting position from the click. It keeps the flying thumbnail visible until the larger image has decoded and can settle safely if the viewport changes or the detail pane is scrolled. Closing restores focus and the original scroll position, or the opener's position after a resize.
 - Shared CSS duration and easing tokens coordinate the folder artwork, buttons, dialog, and screenshot transition. Reduced motion and a failed spiral import both leave a usable grid.
@@ -19,6 +19,8 @@
 ### Scroll profiling
 
 Chrome DevTools recorded the same 84 frame intervals during forward and reverse scrolling on each production build. The mobile viewport was 390 × 844 with 2× CPU throttling. The style recalculation column totals Chrome `UpdateLayoutTree` events in each trace. These are local lab measurements.
+
+The performance comparisons cover the desktop and portrait profiles. The Chrome 109 gradient fallback and Android landscape detection were compatibility follow-ups verified separately.
 
 | View | Median before / after | P95 before / after | Frames over 25 ms before / after | Style recalculation time before / after |
 | --- | ---: | ---: | ---: | ---: |
@@ -42,7 +44,7 @@ Lighthouse 13.6 used equivalent settings on localhost production previews. Mobil
 
 - Desktop Chrome and Chrome touch emulation covered forward, reverse, and rapid direction changes, stable folder hit testing, repeated opens and closes, skipped motion, and viewport rotation. The responsive regression also checked the archive from 320 through 1920 pixels and all 13 project dialogs.
 - Playwright WebKit used iPhone 13 emulation on Windows for a cross-engine compatibility check. It represents WebKit rendering and interaction under emulation.
-- Android Chrome testing is in progress.
+- Chrome 109 on a read-only Pixel 5 Android emulator passed the six-preview landscape profile, forward and reverse programmatic scrolling, two folder opens and closes, and the legacy gradient fallback. Native swipe automation timed out in the emulator.
 - Axe reported zero violations in the pictured and text-only dialogs checked. Sixteen consecutive keyboard opens and closes left zero project dialogs and kept the same number of resize listeners. ESLint, TypeScript, the production build, and the repository whitespace check passed.
 
 ## Remaining limitations

@@ -12,8 +12,8 @@
   position: absolute; inset: 0; content: ''; opacity: var(--spiral-light, 1);
   background: radial-gradient(ellipse at 50% 44%, #21162b60, transparent 64%);
 }
-.archive-world[data-helix] .archive-runway { height: min(132svh, 1130px); }
-.archive-world[data-helix][data-compact-helix] .archive-runway { height: min(76svh, 680px); }
+.archive-world[data-helix] .archive-runway { height: min(180svh, 1530px); }
+.archive-world[data-helix][data-compact-helix] .archive-runway { height: min(108svh, 960px); }
 .archive-world[data-helix="active"] .archive-helix { visibility: visible; }
 .archive-world[data-compact-helix] .spiral-slide:not([data-compact-preview]) { display: none; }
 .archive-world[data-compact-helix] .spiral-trail-halo { display: none; }

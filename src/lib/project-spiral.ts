@@ -76,7 +76,7 @@ export function startProjectSpiral(world: HTMLElement) {
       const holdPosition = resizePosition?.hash === location.hash ? resizePosition.progress : undefined;
       resizePosition = undefined;
       start = world.getBoundingClientRect().top + scrollTop - top;
-      distance = runway!.offsetHeight;
+      distance = runway!.getBoundingClientRect().height;
       stageWidth = stageBox.width;
       stageHeight = stageBox.height;
       trail?.setAttribute('viewBox', `0 0 ${stageWidth} ${stageHeight}`);
@@ -100,7 +100,8 @@ export function startProjectSpiral(world: HTMLElement) {
     if (!distance || !stageWidth || !stageHeight) return;
 
     const remaining = Math.max(0, start + distance - scrollTop);
-    const next = clamp(1 - remaining / distance);
+    // Native anchor scrolling can land within a fractional pixel of the grid.
+    const next = remaining <= 1 ? 1 : clamp(1 - remaining / distance);
     if (progress === next) return;
     progress = next;
     const phase = progress === 1 ? 'settled' : 'active';
