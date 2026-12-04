@@ -8,20 +8,76 @@ const smooth = (value: number) => {
 };
 
 type Point = { x: number; y: number };
+type TouchPreview = { image: HTMLImageElement; x: number; y: number; width: number; height: number; scale: number; opacity: number };
 
-function curveThrough(points: Point[]) {
-  const pair = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-  let path = `M${pair(points[0].x, points[0].y)}`;
+function traceCurve(points: Point[], move: (x: number, y: number) => void,
+  curve: (x1: number, y1: number, x2: number, y2: number, x: number, y: number) => void) {
+  move(points[0].x, points[0].y);
   for (let index = 0; index < points.length - 1; index++) {
     const from = points[index];
     const to = points[index + 1];
     const before = points[index - 1] ?? from;
     const after = points[index + 2] ?? to;
-    const exit = pair(from.x + (to.x - before.x) / 6, from.y + (to.y - before.y) / 6);
-    const entry = pair(to.x - (after.x - from.x) / 6, to.y - (after.y - from.y) / 6);
-    path += `C${exit} ${entry} ${pair(to.x, to.y)}`;
+    curve(from.x + (to.x - before.x) / 6, from.y + (to.y - before.y) / 6,
+      to.x - (after.x - from.x) / 6, to.y - (after.y - from.y) / 6, to.x, to.y);
   }
+}
+
+function curveThrough(points: Point[]) {
+  const pair = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  let path = '';
+  traceCurve(points, (x, y) => { path = `M${pair(x, y)}`; }, (x1, y1, x2, y2, x, y) => {
+    path += `C${pair(x1, y1)} ${pair(x2, y2)} ${pair(x, y)}`;
+  });
   return path;
+}
+
+function createTouchTrail(stage: HTMLElement, colors: string[]) {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  canvas.className = 'spiral-touch-trail';
+  stage.prepend(canvas);
+  const move = context.moveTo.bind(context);
+  const curve = context.bezierCurveTo.bind(context);
+  let width = 0;
+  let height = 0;
+  return {
+    resize(nextWidth: number, nextHeight: number) {
+      if (width === nextWidth && height === nextHeight) return;
+      width = nextWidth;
+      height = nextHeight;
+      // The trail needs one pixel per CSS pixel, including on high-DPI phones.
+      canvas.width = Math.ceil(width);
+      canvas.height = Math.ceil(height);
+      const gradient = context.createLinearGradient(0, 0, 0, height);
+      colors.forEach((color, index) => gradient.addColorStop(index / Math.max(1, colors.length - 1), color));
+      context.strokeStyle = colors.length ? gradient : '#b0a6ee';
+      context.lineWidth = 1.65;
+      context.lineCap = 'round';
+    },
+    draw(points: Point[], opacity: number) {
+      context.clearRect(0, 0, width, height);
+      if (!opacity) return;
+      context.globalAlpha = opacity * .74;
+      context.beginPath();
+      traceCurve(points, move, curve);
+      context.stroke();
+    },
+    preview({ image, x, y, width, height, scale, opacity }: TouchPreview) {
+      context.save();
+      context.globalAlpha = opacity;
+      context.beginPath();
+      if (typeof context.roundRect === 'function') context.roundRect(x, y, width, height, 5.75 * scale);
+      else context.rect(x, y, width, height);
+      context.clip();
+      context.fillStyle = '#a894b7';
+      context.fillRect(x, y, width, height);
+      context.drawImage(image, x + scale, y + scale, width - 2 * scale, height - 2 * scale);
+      context.restore();
+    },
+    remove() { canvas.remove(); },
+  };
 }
 
 function updateVariable(element: HTMLElement | SVGElement, name: string, value: string) {
@@ -38,10 +94,13 @@ export function startProjectSpiral(world: HTMLElement) {
   const desktopSlides = Array.from(stage.querySelectorAll<HTMLElement>('[data-spiral-project]')).flatMap((layer) => {
     const slot = slots.get(layer.dataset.spiralProject);
     const charge = layer.querySelector<HTMLElement>('.folder-transfer');
-    return slot ? [{ layer, slot, charge, x: 0, y: 0, width: 0, height: 0 }] : [];
+    const image = layer.querySelector<HTMLImageElement>('.folder-sheet img');
+    return slot ? [{ layer, slot, charge, image, x: 0, y: 0, width: 0, height: 0 }] : [];
   });
   if (!desktopSlides.length) return;
   const mobileSlides = desktopSlides.filter(({ layer }) => layer.hasAttribute('data-compact-preview'));
+  const touchDepth = (index: number) => Math.round((1 + Math.cos(index * 1.08 + .2)) * 10) + 1;
+  const touchOrder = mobileSlides.map((slide, index) => ({ slide, index })).sort((a, b) => touchDepth(a.index) - touchDepth(b.index));
   const trail = stage.querySelector<SVGSVGElement>('.spiral-trail');
   const trailPath = trail?.querySelector('path');
   const pulse = stage.querySelector<HTMLElement>('.spiral-trail-pulse');
@@ -61,6 +120,11 @@ export function startProjectSpiral(world: HTMLElement) {
   let progress = -1;
   let needsMeasurement = true;
   let gradientFrame = -1;
+  let touchTrail: ReturnType<typeof createTouchTrail>;
+  let touchTrailRequested = false;
+  let touchTrailCleared = true;
+  let touchImagesReady = false;
+  let touchPreviewMode = false;
   let resizePosition: { progress: number; hash: string } | undefined;
 
   function render(scrollTop: number) {
@@ -79,6 +143,16 @@ export function startProjectSpiral(world: HTMLElement) {
       distance = runway!.getBoundingClientRect().height;
       stageWidth = stageBox.width;
       stageHeight = stageBox.height;
+      if (compact && !touchTrailRequested) {
+        touchTrailRequested = true;
+        touchTrail = createTouchTrail(stage!, trailStops.map((stop) => stop.getAttribute('stop-color') ?? '#b0a6ee'));
+        if (touchTrail) void Promise.all(mobileSlides.map(({ image }) => image?.decode().catch(() => undefined))).then(() => {
+          touchImagesReady = mobileSlides.every(({ image }) => image?.naturalWidth);
+          requestScrollFrame();
+        });
+      }
+      stage!.toggleAttribute('data-touch-trail', compact && Boolean(touchTrail));
+      if (compact) touchTrail?.resize(stageWidth, stageHeight);
       trail?.setAttribute('viewBox', `0 0 ${stageWidth} ${stageHeight}`);
       trailGradient?.setAttribute('y2', String(stageHeight));
       for (const slide of slides) {
@@ -102,7 +176,13 @@ export function startProjectSpiral(world: HTMLElement) {
     const remaining = Math.max(0, start + distance - scrollTop);
     // Native anchor scrolling can land within a fractional pixel of the grid.
     const next = remaining <= 1 ? 1 : clamp(1 - remaining / distance);
-    if (progress === next) return;
+    const rasterTrail = compact ? touchTrail : undefined;
+    const previewOnCanvas = Boolean(rasterTrail && touchImagesReady && next < .72);
+    if (progress === next && touchPreviewMode === previewOnCanvas) return;
+    if (touchPreviewMode !== previewOnCanvas) {
+      touchPreviewMode = previewOnCanvas;
+      stage!.toggleAttribute('data-touch-previews', touchPreviewMode);
+    }
     progress = next;
     const phase = progress === 1 ? 'settled' : 'active';
     if (world.dataset.helix !== phase) world.dataset.helix = phase;
@@ -154,12 +234,13 @@ export function startProjectSpiral(world: HTMLElement) {
       };
     }
 
-    for (const [index, slide] of slides.entries()) {
+    if (!touchPreviewMode) for (const [index, slide] of slides.entries()) {
       const { x, y, depth, facing, open, pack, scale } = project(index, slide);
       const facingTransform = compact ? '' : ` perspective(850px) rotateY(${(facing * -50 * (1 - open)).toFixed(2)}deg)`;
       slide.layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)${facingTransform} scale(${scale.toFixed(3)})`;
       slide.layer.style.opacity = interpolate(.54 + depth * .46, 1, open).toFixed(3);
-      const depthOrder = `${Math.round(depth * 20) + 1}`;
+      // Keep overlapping previews in a stable order on touch screens.
+      const depthOrder = `${compact ? touchDepth(index) : Math.round(depth * 20) + 1}`;
       if (slide.layer.style.zIndex !== depthOrder) slide.layer.style.zIndex = depthOrder;
       updateVariable(slide.layer, '--folder-pack', pack.toFixed(3));
       const charge = (smooth(pack / .42) * (1 - smooth((pack - .55) / .45))).toFixed(3);
@@ -168,9 +249,13 @@ export function startProjectSpiral(world: HTMLElement) {
 
     if (!trail || !trailPath) return;
     const trailOpacity = 1 - smooth((progress - .65) / .29);
-    updateVariable(trail, '--trail-opacity', trailOpacity.toFixed(3));
+    if (!rasterTrail) updateVariable(trail, '--trail-opacity', trailOpacity.toFixed(3));
     if (pulse) pulse.style.opacity = (trailOpacity * .84).toFixed(3);
-    if (trailOpacity === 0) return;
+    if (trailOpacity === 0) {
+      if (rasterTrail && !touchTrailCleared) rasterTrail.draw([], 0);
+      touchTrailCleared = true;
+      return;
+    }
     const subdivisions = compact ? 2 : 3;
     const total = (slides.length - 1) * subdivisions;
     const lead = interpolate(2.25, .48, expand);
@@ -180,11 +265,25 @@ export function startProjectSpiral(world: HTMLElement) {
     const tail = Array.from({ length: endSamples }, (_, index) => sample(last + lead * (index + 1) / endSamples));
     const middle = Array.from({ length: total + 1 }, (_, index) => sample(index / subdivisions));
     const samples = [...head, ...middle, ...tail];
-    trailPath.setAttribute('d', curveThrough(samples));
     if (pulse) {
       const { x, y } = sample(interpolate(-lead, last + lead, clamp(progress / .91)));
       pulse.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
     }
+    if (rasterTrail) {
+      rasterTrail.draw(samples, trailOpacity);
+      if (touchPreviewMode) for (const { slide, index } of touchOrder) {
+        const { x, y, scale, depth, open } = project(index, slide);
+        const width = slide.width * .78;
+        const height = width * (9 / 16);
+        rasterTrail.preview({ image: slide.image!,
+          x: x + (slide.width - width * scale) / 2,
+          y: y + slide.height / 2 + (slide.height * .12 - .13 * height - slide.height / 2) * scale,
+          width: width * scale, height: height * scale, scale, opacity: interpolate(.54 + depth * .46, 1, open) });
+      }
+      touchTrailCleared = false;
+      return;
+    }
+    trailPath.setAttribute('d', curveThrough(samples));
 
     const nextGradientFrame = Math.round(progress * 24);
     if (nextGradientFrame === gradientFrame) return;
@@ -259,6 +358,9 @@ export function startProjectSpiral(world: HTMLElement) {
     preference.removeEventListener('change', syncPreference);
     mobile.removeEventListener('change', syncProfile);
     touchLandscape.removeEventListener('change', syncProfile);
+    touchTrail?.remove();
+    stage.removeAttribute('data-touch-trail');
+    stage.removeAttribute('data-touch-previews');
     delete world.dataset.helix;
     delete world.dataset.compactHelix;
   };

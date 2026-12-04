@@ -25,6 +25,10 @@
 }
 .spiral-trail-halo { stroke: url(#project-trail-color); stroke-width: 7; opacity: .26; }
 .spiral-trail-core { stroke: url(#project-trail-color); stroke-width: 1.85; }
+.spiral-touch-trail { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.archive-stage[data-touch-trail] .spiral-touch-trail { display: block; }
+.archive-stage[data-touch-trail] .spiral-trail { display: none; }
+.archive-stage[data-touch-previews] .spiral-slide { visibility: hidden; }
 .spiral-trail-pulse {
   position: absolute; top: -7px; left: -7px; width: 14px; height: 14px; pointer-events: none; opacity: 0;
   background: radial-gradient(circle, #eeefff 0 10%, #c7daff 17%, #bacaff59 37%, transparent 70%);
