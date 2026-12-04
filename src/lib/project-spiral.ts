@@ -108,7 +108,11 @@ export function startProjectSpiral(world: HTMLElement) {
     if (world.dataset.helix !== phase) world.dataset.helix = phase;
     if (progress === 1) return;
 
-    updateVariable(grid!, '--folder-captions', smooth((progress - .83) / .15).toFixed(3));
+    // Keep approaching previews in view across the longer runway, then match the real grid near landing.
+    const beyondLanding = Math.max(0, remaining - stageHeight * .22);
+    const landingOffset = remaining - beyondLanding + beyondLanding / (1 + beyondLanding / (stageHeight * .55));
+    const captionAlignment = 1 - smooth((remaining - landingOffset - 3) / (stageHeight * .12));
+    updateVariable(grid!, '--folder-captions', (smooth((progress - .83) / .15) * captionAlignment).toFixed(3));
     updateVariable(stage!, '--spiral-light', (1 - smooth((progress - .7) / .29)).toFixed(3));
 
     const expand = smooth(progress / .56);
@@ -127,7 +131,7 @@ export function startProjectSpiral(world: HTMLElement) {
       const centerX = stageWidth / 2 + facing * radius - slot.width / 2;
       const centerY = stageHeight * .49 + (index - (slides.length - 1) / 2) * step - slot.height * .43;
       const x = interpolate(centerX, slot.x, open);
-      const y = interpolate(centerY, slot.y + remaining, open);
+      const y = interpolate(centerY, slot.y + landingOffset, open);
       return { x, y, depth, facing, open, pack, scale: interpolate(scale, 1, open) };
     }
 
