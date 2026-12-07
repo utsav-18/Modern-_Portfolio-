@@ -27,6 +27,17 @@ The performance comparisons cover the desktop and portrait profiles. The Chrome 
 | Desktop | 36.0 / 16.7 ms | 250.7 / 200.1 ms | 78 / 26 | 2508 / 260 ms |
 | Mobile | 107.2 / 16.7 ms | 233.5 / 100.0 ms | 83 / 19 | 8520 / 802 ms |
 
+### High-throttle touch follow-up
+
+A separate production-preview trace after localizing the spiral's per-frame styles used Chrome touch emulation at 390 × 844 CSS pixels and DPR 3. Four downward swipes reached the end of the animation. The trace used `devtools.timeline` and `blink.user_timing`; these event durations are not presented-frame intervals.
+
+| CPU throttle | Ending progress | `UpdateLayoutTree` P95 | `Layout` P95 | `Paint` P95 |
+| ---: | ---: | ---: | ---: | ---: |
+| 4× | 0.982 | 8.33 ms | 1.22 ms | 2.61 ms |
+| 6× | 0.968 | 20.48 ms | 36.29 ms | 4.15 ms |
+
+The 4× run confirmed the 2110-pixel runway before tracing and had 15 project images loaded. In the 6× run, the initial setup query happened before lazy archive initialization (runway and image counts were zero); scrolling then activated the archive, so the setup was not identical. Trace categories and setup differed from the earlier table above; these measurements are not a strict before/after comparison. Neither emulated CPU throttling nor trace event durations establish physical-device frame pacing.
+
 ### Initial page load
 
 Lighthouse 13.6 used equivalent settings on localhost production previews. Mobile values are medians of three runs. Desktop values are from one run per build.

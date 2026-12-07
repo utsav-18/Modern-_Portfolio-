@@ -88,14 +88,17 @@ export function startProjectSpiral(world: HTMLElement) {
   const stage = world.querySelector<HTMLElement>('.archive-stage');
   const runway = world.querySelector<HTMLElement>('.archive-runway');
   const grid = world.querySelector<HTMLElement>('#project-archive');
-  if (!stage || !runway || !grid) return;
+  const stageLight = world.querySelector<HTMLElement>('.archive-stage-light');
+  if (!stage || !runway || !grid || !stageLight) return;
+  const light = stageLight;
 
   const slots = new Map(Array.from(grid.querySelectorAll<HTMLElement>('[data-folder-slot]'), (slot) => [slot.dataset.folderSlot, slot]));
   const desktopSlides = Array.from(stage.querySelectorAll<HTMLElement>('[data-spiral-project]')).flatMap((layer) => {
     const slot = slots.get(layer.dataset.spiralProject);
+    const art = layer.querySelector<HTMLElement>('.folder-art');
     const charge = layer.querySelector<HTMLElement>('.folder-transfer');
     const image = layer.querySelector<HTMLImageElement>('.folder-sheet img');
-    return slot ? [{ layer, slot, charge, image, x: 0, y: 0, width: 0, height: 0 }] : [];
+    return slot && art ? [{ layer, art, slot, charge, image, x: 0, y: 0, width: 0, height: 0 }] : [];
   });
   if (!desktopSlides.length) return;
   const mobileSlides = desktopSlides.filter(({ layer }) => layer.hasAttribute('data-compact-preview'));
@@ -107,6 +110,7 @@ export function startProjectSpiral(world: HTMLElement) {
   const trailGradient = trail?.querySelector('linearGradient');
   const trailStops = Array.from(trailGradient?.querySelectorAll('[data-trail-depth]') ?? []);
   const tips = trailGradient?.querySelectorAll('[data-trail-tip]');
+  const captions = Array.from(grid.querySelectorAll<HTMLElement>('.folder-caption'));
 
   const preference = matchMedia('(prefers-reduced-motion: no-preference)');
   const mobile = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
@@ -210,8 +214,10 @@ export function startProjectSpiral(world: HTMLElement) {
     const beyondLanding = Math.max(0, remaining - stageHeight * .22);
     const landingOffset = remaining - beyondLanding + beyondLanding / (1 + beyondLanding / (stageHeight * .55));
     const captionAlignment = 1 - smooth((remaining - landingOffset - 3) / (stageHeight * .12));
-    updateVariable(grid!, '--folder-captions', (smooth((progress - .83) / .15) * captionAlignment).toFixed(3));
-    updateVariable(stage!, '--spiral-light', (1 - smooth((progress - .7) / .29)).toFixed(3));
+    const captionOpacity = (smooth((progress - .83) / .15) * captionAlignment).toFixed(3);
+    for (const caption of captions) updateVariable(caption, '--folder-caption-opacity', captionOpacity);
+    const lightOpacity = (1 - smooth((progress - .7) / .29)).toFixed(3);
+    if (light.style.opacity !== lightOpacity) light.style.opacity = lightOpacity;
 
     const expand = smooth(progress / .56);
     const radius = compact
@@ -260,7 +266,7 @@ export function startProjectSpiral(world: HTMLElement) {
       // Keep overlapping previews in a stable order on touch screens.
       const depthOrder = `${compact ? touchDepth(index) : Math.round(depth * 20) + 1}`;
       if (slide.layer.style.zIndex !== depthOrder) slide.layer.style.zIndex = depthOrder;
-      updateVariable(slide.layer, '--folder-pack', pack.toFixed(3));
+      updateVariable(slide.art, '--folder-pack', pack.toFixed(3));
       const charge = (smooth(pack / .42) * (1 - smooth((pack - .55) / .45))).toFixed(3);
       if (slide.charge && slide.charge.style.opacity !== String(+charge)) slide.charge.style.opacity = charge;
     }
@@ -378,6 +384,7 @@ export function startProjectSpiral(world: HTMLElement) {
     touchLandscape.removeEventListener('change', syncProfile);
     imageLoads.abort();
     touchTrail?.remove();
+    for (const caption of captions) caption.style.removeProperty('--folder-caption-opacity');
     stage.removeAttribute('data-touch-trail');
     stage.removeAttribute('data-touch-previews');
     delete world.dataset.helix;

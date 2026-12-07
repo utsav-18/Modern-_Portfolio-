@@ -88,6 +88,7 @@ export default function Projects() {
       <div className="archive-world" ref={world}>
         <div className="archive-helix" aria-hidden="true">
           <div className="archive-stage">
+            <span className="archive-stage-light" />
             <svg className="spiral-trail" focusable="false">
               <defs>
                 <linearGradient id="project-trail-color" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0">
@@ -117,8 +118,10 @@ export default function Projects() {
                   onClick={(event) => open(project, event.currentTarget)}>
                   <span className="folder-slot" data-folder-slot={project.id} data-pictured={Boolean(project.screenshots?.length)}
                     data-compact-preview={compactPreviews.has(project.id) ? '' : undefined}><FolderArt project={project} /></span>
-                  <span className="folder-name">{project.title}</span>
-                  <span className="folder-subtitle">{project.subtitle}</span>
+                  <span className="folder-caption">
+                    <span className="folder-name">{project.title}</span>
+                    <span className="folder-subtitle">{project.subtitle}</span>
+                  </span>
                 </button>
               </li>
             ))}
