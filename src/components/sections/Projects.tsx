@@ -10,7 +10,6 @@ import ProjectWindow, { type FolderOrigin } from './ProjectWindow';
 const archiveHash = '#project-archive';
 const pictured = projects.filter((project) => project.screenshots?.length);
 const compactPreviews = new Set(pictured.slice(0, 6).map((project) => project.id));
-const trailPalette = ['#c994df', '#bea2f3', '#9eacfa', '#92c5e9', '#9bd9e5', '#a3c6f3', '#b0a6ee', '#c6a4e8', '#cf9ed6'];
 
 export default function Projects() {
   const world = useRef<HTMLDivElement>(null);
@@ -23,8 +22,11 @@ export default function Projects() {
     if (!container) return;
     const loadPreviews = () => {
       for (const image of container.querySelectorAll<HTMLImageElement>('[data-preview-src]')) {
+        image.loading = 'eager';
+        image.fetchPriority = 'high';
         image.srcset = image.getAttribute('data-preview-srcset') ?? '';
         image.src = image.getAttribute('data-preview-src') ?? '';
+        if (image.closest('.spiral-slide')) void image.decode?.().catch(() => undefined);
       }
     };
     if (!('IntersectionObserver' in window)) {
@@ -51,7 +53,7 @@ export default function Projects() {
       observer.disconnect();
       loadPreviews();
       load();
-    }, { rootMargin: '140px 0px' });
+    }, { rootMargin: '1500px 0px' });
     observer.observe(container);
     preference.addEventListener('change', load);
     return () => {
@@ -89,18 +91,7 @@ export default function Projects() {
         <div className="archive-helix" aria-hidden="true">
           <div className="archive-stage">
             <span className="archive-stage-light" />
-            <svg className="spiral-trail" focusable="false">
-              <defs>
-                <linearGradient id="project-trail-color" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0">
-                  <stop data-trail-tip stopColor={trailPalette[0]} stopOpacity=".06" />
-                  {pictured.map((project, index) => <stop key={project.id} data-trail-depth stopColor={trailPalette[index % trailPalette.length]} />)}
-                  <stop data-trail-tip stopColor={trailPalette[trailPalette.length - 1]} stopOpacity=".06" />
-                </linearGradient>
-                <path id="project-trail-curve" />
-              </defs>
-              <use href="#project-trail-curve" className="spiral-trail-halo" />
-              <use href="#project-trail-curve" className="spiral-trail-core" />
-            </svg>
+            <canvas className="spiral-trail" aria-hidden="true" />
             <span className="spiral-trail-pulse" />
             {pictured.map((project) => (
               <div key={project.id} className="spiral-slide" data-spiral-project={project.id} data-folder-project={project.id}

@@ -7,13 +7,15 @@ const smooth = (value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-type Point = { x: number; y: number };
-type TouchPreview = { image: HTMLImageElement; x: number; y: number; width: number; height: number; scale: number; opacity: number };
+const trailPalette = ['#c994df', '#bea2f3', '#9eacfa', '#92c5e9', '#9bd9e5', '#a3c6f3', '#b0a6ee', '#c6a4e8', '#cf9ed6'];
 
-function traceCurve(points: Point[], move: (x: number, y: number) => void,
+type Point = { x: number; y: number };
+
+function traceCurve(points: Point[], count: number, move: (x: number, y: number) => void,
   curve: (x1: number, y1: number, x2: number, y2: number, x: number, y: number) => void) {
+  if (!count) return;
   move(points[0].x, points[0].y);
-  for (let index = 0; index < points.length - 1; index++) {
+  for (let index = 0; index < count - 1; index++) {
     const from = points[index];
     const to = points[index + 1];
     const before = points[index - 1] ?? from;
@@ -23,60 +25,48 @@ function traceCurve(points: Point[], move: (x: number, y: number) => void,
   }
 }
 
-function curveThrough(points: Point[]) {
-  const pair = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-  let path = '';
-  traceCurve(points, (x, y) => { path = `M${pair(x, y)}`; }, (x1, y1, x2, y2, x, y) => {
-    path += `C${pair(x1, y1)} ${pair(x2, y2)} ${pair(x, y)}`;
-  });
-  return path;
-}
-
-function createTouchTrail(stage: HTMLElement, colors: string[]) {
-  const canvas = document.createElement('canvas');
+function createTrailRenderer(canvas: HTMLCanvasElement, colors: string[]) {
   const context = canvas.getContext('2d');
   if (!context) return;
-  canvas.className = 'spiral-touch-trail';
-  stage.prepend(canvas);
   const move = context.moveTo.bind(context);
   const curve = context.bezierCurveTo.bind(context);
   let width = 0;
   let height = 0;
+  let dpr = 1;
+  let gradient: CanvasGradient | undefined;
+
   return {
-    resize(nextWidth: number, nextHeight: number) {
-      if (width === nextWidth && height === nextHeight) return;
+    resize(nextWidth: number, nextHeight: number, nextDpr: number) {
+      if (width === nextWidth && height === nextHeight && dpr === nextDpr) return;
       width = nextWidth;
       height = nextHeight;
-      // The trail needs one pixel per CSS pixel, including on high-DPI phones.
-      canvas.width = Math.ceil(width);
-      canvas.height = Math.ceil(height);
-      const gradient = context.createLinearGradient(0, 0, 0, height);
-      colors.forEach((color, index) => gradient.addColorStop(index / Math.max(1, colors.length - 1), color));
-      context.strokeStyle = colors.length ? gradient : '#b0a6ee';
-      context.lineWidth = 1.65;
+      dpr = nextDpr;
+      canvas.width = Math.max(1, Math.ceil(width * dpr));
+      canvas.height = Math.max(1, Math.ceil(height * dpr));
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gradient = context.createLinearGradient(0, 0, 0, height);
+      colors.forEach((color, index) => gradient!.addColorStop(index / Math.max(1, colors.length - 1), color));
       context.lineCap = 'round';
+      context.lineJoin = 'round';
     },
-    draw(points: Point[], opacity: number) {
+    clear() {
       context.clearRect(0, 0, width, height);
-      if (!opacity) return;
-      context.globalAlpha = opacity * .74;
+    },
+    draw(points: Point[], count: number, opacity: number, showHalo: boolean) {
+      context.clearRect(0, 0, width, height);
+      if (!opacity || !count) return;
+      context.strokeStyle = gradient ?? '#b0a6ee';
       context.beginPath();
-      traceCurve(points, move, curve);
+      traceCurve(points, count, move, curve);
+      if (showHalo) {
+        context.globalAlpha = opacity * .26 * .74;
+        context.lineWidth = 7;
+        context.stroke();
+      }
+      context.globalAlpha = opacity * .74;
+      context.lineWidth = 1.85;
       context.stroke();
     },
-    preview({ image, x, y, width, height, scale, opacity }: TouchPreview) {
-      context.save();
-      context.globalAlpha = opacity;
-      context.beginPath();
-      if (typeof context.roundRect === 'function') context.roundRect(x, y, width, height, 5.75 * scale);
-      else context.rect(x, y, width, height);
-      context.clip();
-      context.fillStyle = '#a894b7';
-      context.fillRect(x, y, width, height);
-      context.drawImage(image, x + scale, y + scale, width - 2 * scale, height - 2 * scale);
-      context.restore();
-    },
-    remove() { canvas.remove(); },
   };
 }
 
@@ -97,19 +87,14 @@ export function startProjectSpiral(world: HTMLElement) {
     const slot = slots.get(layer.dataset.spiralProject);
     const art = layer.querySelector<HTMLElement>('.folder-art');
     const charge = layer.querySelector<HTMLElement>('.folder-transfer');
-    const image = layer.querySelector<HTMLImageElement>('.folder-sheet img');
-    return slot && art ? [{ layer, art, slot, charge, image, x: 0, y: 0, width: 0, height: 0 }] : [];
+    return slot && art ? [{ layer, art, slot, charge, x: 0, y: 0, width: 0, height: 0 }] : [];
   });
   if (!desktopSlides.length) return;
   const mobileSlides = desktopSlides.filter(({ layer }) => layer.hasAttribute('data-compact-preview'));
   const touchDepth = (index: number) => Math.round((1 + Math.cos(index * 1.08 + .2)) * 10) + 1;
-  const touchOrder = mobileSlides.map((slide, index) => ({ slide, index })).sort((a, b) => touchDepth(a.index) - touchDepth(b.index));
-  const trail = stage.querySelector<SVGSVGElement>('.spiral-trail');
-  const trailPath = trail?.querySelector('path');
+  const trailCanvas = stage.querySelector<HTMLCanvasElement>('.spiral-trail');
+  const trail = trailCanvas ? createTrailRenderer(trailCanvas, trailPalette) : undefined;
   const pulse = stage.querySelector<HTMLElement>('.spiral-trail-pulse');
-  const trailGradient = trail?.querySelector('linearGradient');
-  const trailStops = Array.from(trailGradient?.querySelectorAll('[data-trail-depth]') ?? []);
-  const tips = trailGradient?.querySelectorAll('[data-trail-tip]');
   const captions = Array.from(grid.querySelectorAll<HTMLElement>('.folder-caption'));
 
   const preference = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -121,43 +106,159 @@ export function startProjectSpiral(world: HTMLElement) {
   let distance = 0;
   let stageWidth = 0;
   let stageHeight = 0;
-  let progress = -1;
+  let targetProgress = -1;
+  let currentProgress = -1;
+  let lastScrollTop = 0;
   let needsMeasurement = true;
-  let gradientFrame = -1;
-  let touchTrail: ReturnType<typeof createTouchTrail>;
-  let touchTrailRequested = false;
-  let touchTrailCleared = true;
-  let touchImagesReady = false;
-  let touchPreviewMode = false;
-  const imageLoads = new AbortController();
+  let trailCleared = true;
+  let rafId = 0;
+  let lastFrameTime = 0;
   let resizePosition: { progress: number; hash: string } | undefined;
 
-  function prepareTouchImages() {
-    const images = mobileSlides.flatMap(({ image }) => image ? [image] : []);
-    if (images.length !== mobileSlides.length) return;
-    let decoding = false;
-    const decodeWhenLoaded = () => {
-      if (decoding || !images.every((image) => image.complete && image.naturalWidth)) return;
-      decoding = true;
-      void Promise.all(images.map((image) => image.decode().catch(() => undefined))).then(() => {
-        if (imageLoads.signal.aborted) return;
-        touchImagesReady = images.every((image) => image.naturalWidth);
-        requestScrollFrame();
-      });
-    };
-    for (const image of images) {
-      if (!image.complete) image.addEventListener('load', decodeWhenLoaded, { once: true, signal: imageLoads.signal });
-      image.loading = 'eager';
+  // Pre-allocated scratch structures to avoid per-frame GC allocations during fast scrolling.
+  const samplePool: Point[] = Array.from({ length: 64 }, () => ({ x: 0, y: 0 }));
+  const slotScratch = { x: 0, y: 0, width: 0, height: 0 };
+  const projScratch = { x: 0, y: 0, depth: 0, facing: 0, open: 0, pack: 0, scale: 1 };
+  const pulsePoint = { x: 0, y: 0 };
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
     }
-    decodeWhenLoaded();
+    lastFrameTime = 0;
+  }
+
+  function drawFrame(progress: number) {
+    const compact = isCompact();
+    const slides = compact && mobileSlides.length ? mobileSlides : desktopSlides;
+
+    const phase = progress === 1 ? 'settled' : 'active';
+    if (world.dataset.helix !== phase) world.dataset.helix = phase;
+    if (progress === 1) return;
+
+    const remaining = Math.max(0, start + distance - lastScrollTop);
+    // Keep approaching previews in view across the longer runway, then match the real grid near landing.
+    const beyondLanding = Math.max(0, remaining - stageHeight * .22);
+    const landingOffset = remaining - beyondLanding + beyondLanding / (1 + beyondLanding / (stageHeight * .55));
+    const captionAlignment = 1 - smooth((remaining - landingOffset - 3) / (stageHeight * .12));
+    const captionOpacity = (smooth((progress - .83) / .15) * captionAlignment).toFixed(3);
+    for (let i = 0; i < captions.length; i++) updateVariable(captions[i], '--folder-caption-opacity', captionOpacity);
+    const lightOpacity = (1 - smooth((progress - .7) / .29)).toFixed(3);
+    if (light.style.opacity !== lightOpacity) light.style.opacity = lightOpacity;
+
+    const expand = smooth(progress / .56);
+    const radius = compact
+      ? interpolate(stageWidth * .10, stageWidth * .27, expand)
+      : interpolate(79, Math.min(stageWidth * .235, 275), expand);
+    const step = stageHeight * interpolate(.044, .091, expand);
+    const midIndex = (slides.length - 1) / 2;
+
+    function projectInto(index: number, slot: { x: number; y: number; width: number; height: number }) {
+      const angle = index * 1.08 + .2 + expand * 1.55;
+      const depth = (1 + Math.cos(angle)) / 2;
+      const facing = Math.sin(angle);
+      const open = smooth((progress - .39 - index * .012) / .49);
+      const pack = smooth((progress - .72 - index * .009) / .20);
+      const scale = interpolate(compact ? .73 : .54, compact ? 1.22 : 1.02, depth);
+      const centerX = stageWidth / 2 + facing * radius - slot.width / 2;
+      const centerY = stageHeight * .49 + (index - midIndex) * step - slot.height * .43;
+      projScratch.x = interpolate(centerX, slot.x, open);
+      projScratch.y = interpolate(centerY, slot.y + landingOffset, open);
+      projScratch.depth = depth;
+      projScratch.facing = facing;
+      projScratch.open = open;
+      projScratch.pack = pack;
+      projScratch.scale = interpolate(scale, 1, open);
+    }
+
+    function sampleInto(index: number, out: Point) {
+      const lower = Math.max(0, Math.min(slides.length - 1, Math.floor(index)));
+      const from = slides[lower];
+      const to = slides[Math.min(lower + 1, slides.length - 1)];
+      const fraction = smooth(index - lower);
+      slotScratch.x = interpolate(from.x, to.x, fraction);
+      slotScratch.y = interpolate(from.y, to.y, fraction);
+      slotScratch.width = interpolate(from.width, to.width, fraction);
+      slotScratch.height = interpolate(from.height, to.height, fraction);
+      projectInto(index, slotScratch);
+      // The preview is 78% wide, sits at 12% of the folder height, and slides down as it is packed.
+      const sheetCenter = slotScratch.height * .12 + slotScratch.width * .78 * (9 / 16) * (.5 - (1 - projScratch.pack) * .13);
+      out.x = projScratch.x + slotScratch.width / 2;
+      out.y = projScratch.y + slotScratch.height / 2 + (sheetCenter - slotScratch.height / 2) * projScratch.scale;
+    }
+
+    for (let index = 0; index < slides.length; index++) {
+      const slide = slides[index];
+      projectInto(index, slide);
+      const facingTransform = compact ? '' : ` perspective(850px) rotateY(${(projScratch.facing * -50 * (1 - projScratch.open)).toFixed(3)}deg)`;
+      slide.layer.style.transform = `translate3d(${projScratch.x.toFixed(2)}px, ${projScratch.y.toFixed(2)}px, 0)${facingTransform} scale(${projScratch.scale.toFixed(4)})`;
+      slide.layer.style.opacity = interpolate(.54 + projScratch.depth * .46, 1, projScratch.open).toFixed(3);
+      // Keep overlapping previews in a stable order on touch screens.
+      const depthOrder = `${compact ? touchDepth(index) : Math.round(projScratch.depth * 20) + 1}`;
+      if (slide.layer.style.zIndex !== depthOrder) slide.layer.style.zIndex = depthOrder;
+      updateVariable(slide.art, '--folder-pack', projScratch.pack.toFixed(3));
+      const charge = (smooth(projScratch.pack / .42) * (1 - smooth((projScratch.pack - .55) / .45))).toFixed(3);
+      if (slide.charge && slide.charge.style.opacity !== String(+charge)) slide.charge.style.opacity = charge;
+    }
+
+    if (!trail) return;
+    const trailOpacity = 1 - smooth((progress - .65) / .29);
+    if (pulse) pulse.style.opacity = (trailOpacity * .84).toFixed(3);
+    if (trailOpacity === 0) {
+      if (!trailCleared) {
+        trail.clear();
+        trailCleared = true;
+      }
+      return;
+    }
+    const subdivisions = compact ? 2 : 3;
+    const total = (slides.length - 1) * subdivisions;
+    const lead = interpolate(2.25, .48, expand);
+    const endSamples = compact ? 3 : 4;
+    const last = slides.length - 1;
+    let count = 0;
+    for (let i = 0; i < endSamples; i++) sampleInto(-lead * (1 - i / endSamples), samplePool[count++]);
+    for (let i = 0; i <= total; i++) sampleInto(i / subdivisions, samplePool[count++]);
+    for (let i = 0; i < endSamples; i++) sampleInto(last + lead * (i + 1) / endSamples, samplePool[count++]);
+
+    if (pulse) {
+      sampleInto(interpolate(-lead, last + lead, clamp(progress / .91)), pulsePoint);
+      pulse.style.transform = `translate3d(${pulsePoint.x.toFixed(2)}px, ${pulsePoint.y.toFixed(2)}px, 0)`;
+    }
+    trail.draw(samplePool, count, trailOpacity, !compact);
+    trailCleared = false;
+  }
+
+  function tick(now: number) {
+    rafId = 0;
+    if (!world.dataset.helix || document.hidden) {
+      lastFrameTime = 0;
+      return;
+    }
+    const dt = lastFrameTime ? Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000)) : 1 / 60;
+    lastFrameTime = now;
+    const diff = targetProgress - currentProgress;
+    if (Math.abs(diff) <= 0.0002) {
+      currentProgress = targetProgress;
+      drawFrame(currentProgress);
+      lastFrameTime = 0;
+      return;
+    }
+    currentProgress += diff * (1 - Math.exp(-15 * dt));
+    drawFrame(currentProgress);
+    rafId = requestAnimationFrame(tick);
   }
 
   function render(scrollTop: number) {
-    if (!world.dataset.helix || document.hidden) return;
-    if (!needsMeasurement && (progress === 0 && scrollTop <= start || progress === 1 && scrollTop >= start + distance)) return;
+    if (!world.dataset.helix || document.hidden) {
+      stopLoop();
+      return;
+    }
     const compact = isCompact();
     const slides = compact && mobileSlides.length ? mobileSlides : desktopSlides;
     if (needsMeasurement) {
+      stopLoop();
       // Read the settled grid once. During scrolling the sticky stage and the grid are separated only by the remaining runway.
       const stageBox = stage!.getBoundingClientRect();
       const gridBox = grid!.getBoundingClientRect();
@@ -168,15 +269,7 @@ export function startProjectSpiral(world: HTMLElement) {
       distance = runway!.getBoundingClientRect().height;
       stageWidth = stageBox.width;
       stageHeight = stageBox.height;
-      if (compact && !touchTrailRequested) {
-        touchTrailRequested = true;
-        touchTrail = createTouchTrail(stage!, trailStops.map((stop) => stop.getAttribute('stop-color') ?? '#b0a6ee'));
-        if (touchTrail) prepareTouchImages();
-      }
-      stage!.toggleAttribute('data-touch-trail', compact && Boolean(touchTrail));
-      if (compact) touchTrail?.resize(stageWidth, stageHeight);
-      trail?.setAttribute('viewBox', `0 0 ${stageWidth} ${stageHeight}`);
-      trailGradient?.setAttribute('y2', String(stageHeight));
+      trail?.resize(stageWidth, stageHeight, Math.min(window.devicePixelRatio || 1, 2));
       for (const slide of slides) {
         const box = slide.slot.getBoundingClientRect();
         slide.x = box.left - stageBox.left;
@@ -190,138 +283,35 @@ export function startProjectSpiral(world: HTMLElement) {
         scrollTop = scrollY;
       }
       needsMeasurement = false;
-      progress = -1;
-      gradientFrame = -1;
+      if (!distance || !stageWidth || !stageHeight) return;
+      lastScrollTop = scrollTop;
+      const remaining = Math.max(0, start + distance - scrollTop);
+      const snapped = remaining <= 1 ? 1 : clamp(1 - remaining / distance);
+      targetProgress = snapped;
+      currentProgress = snapped;
+      drawFrame(currentProgress);
+      return;
     }
     if (!distance || !stageWidth || !stageHeight) return;
 
+    lastScrollTop = scrollTop;
     const remaining = Math.max(0, start + distance - scrollTop);
-    // Native anchor scrolling can land within a fractional pixel of the grid.
-    const next = remaining <= 1 ? 1 : clamp(1 - remaining / distance);
-    const rasterTrail = compact ? touchTrail : undefined;
-    const previewOnCanvas = Boolean(rasterTrail && touchImagesReady && next < .72);
-    if (progress === next && touchPreviewMode === previewOnCanvas) return;
-    if (touchPreviewMode !== previewOnCanvas) {
-      touchPreviewMode = previewOnCanvas;
-      stage!.toggleAttribute('data-touch-previews', touchPreviewMode);
-    }
-    progress = next;
-    const phase = progress === 1 ? 'settled' : 'active';
-    if (world.dataset.helix !== phase) world.dataset.helix = phase;
-    if (progress === 1) return;
+    const nextTarget = remaining <= 1 ? 1 : clamp(1 - remaining / distance);
+    targetProgress = nextTarget;
 
-    // Keep approaching previews in view across the longer runway, then match the real grid near landing.
-    const beyondLanding = Math.max(0, remaining - stageHeight * .22);
-    const landingOffset = remaining - beyondLanding + beyondLanding / (1 + beyondLanding / (stageHeight * .55));
-    const captionAlignment = 1 - smooth((remaining - landingOffset - 3) / (stageHeight * .12));
-    const captionOpacity = (smooth((progress - .83) / .15) * captionAlignment).toFixed(3);
-    for (const caption of captions) updateVariable(caption, '--folder-caption-opacity', captionOpacity);
-    const lightOpacity = (1 - smooth((progress - .7) / .29)).toFixed(3);
-    if (light.style.opacity !== lightOpacity) light.style.opacity = lightOpacity;
+    if (currentProgress === targetProgress && !rafId) return;
 
-    const expand = smooth(progress / .56);
-    const radius = compact
-      ? interpolate(stageWidth * .10, stageWidth * .27, expand)
-      : interpolate(79, Math.min(stageWidth * .235, 275), expand);
-    const step = stageHeight * interpolate(.044, .091, expand);
-
-    function project(index: number, slot: { x: number; y: number; width: number; height: number }) {
-      const angle = index * 1.08 + .2 + expand * 1.55;
-      const depth = (1 + Math.cos(angle)) / 2;
-      const facing = Math.sin(angle);
-      const open = smooth((progress - .39 - index * .012) / .49);
-      const pack = smooth((progress - .72 - index * .009) / .20);
-      const scale = interpolate(compact ? .73 : .54, compact ? 1.22 : 1.02, depth);
-      const centerX = stageWidth / 2 + facing * radius - slot.width / 2;
-      const centerY = stageHeight * .49 + (index - (slides.length - 1) / 2) * step - slot.height * .43;
-      const x = interpolate(centerX, slot.x, open);
-      const y = interpolate(centerY, slot.y + landingOffset, open);
-      return { x, y, depth, facing, open, pack, scale: interpolate(scale, 1, open) };
-    }
-
-    function sample(index: number) {
-      const lower = Math.max(0, Math.min(slides.length - 1, Math.floor(index)));
-      const from = slides[lower];
-      const to = slides[Math.min(lower + 1, slides.length - 1)];
-      const fraction = smooth(index - lower);
-      const slot = {
-        x: interpolate(from.x, to.x, fraction), y: interpolate(from.y, to.y, fraction),
-        width: interpolate(from.width, to.width, fraction), height: interpolate(from.height, to.height, fraction),
-      };
-      const position = project(index, slot);
-      // The preview is 78% wide, sits at 12% of the folder height, and slides down as it is packed.
-      const sheetCenter = slot.height * .12 + slot.width * .78 * (9 / 16) * (.5 - (1 - position.pack) * .13);
-      return {
-        x: position.x + slot.width / 2,
-        y: position.y + slot.height / 2 + (sheetCenter - slot.height / 2) * position.scale,
-        depth: position.depth,
-      };
-    }
-
-    if (!touchPreviewMode) for (const [index, slide] of slides.entries()) {
-      const { x, y, depth, facing, open, pack, scale } = project(index, slide);
-      const facingTransform = compact ? '' : ` perspective(850px) rotateY(${(facing * -50 * (1 - open)).toFixed(2)}deg)`;
-      slide.layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)${facingTransform} scale(${scale.toFixed(3)})`;
-      slide.layer.style.opacity = interpolate(.54 + depth * .46, 1, open).toFixed(3);
-      // Keep overlapping previews in a stable order on touch screens.
-      const depthOrder = `${compact ? touchDepth(index) : Math.round(depth * 20) + 1}`;
-      if (slide.layer.style.zIndex !== depthOrder) slide.layer.style.zIndex = depthOrder;
-      updateVariable(slide.art, '--folder-pack', pack.toFixed(3));
-      const charge = (smooth(pack / .42) * (1 - smooth((pack - .55) / .45))).toFixed(3);
-      if (slide.charge && slide.charge.style.opacity !== String(+charge)) slide.charge.style.opacity = charge;
-    }
-
-    if (!trail || !trailPath) return;
-    const trailOpacity = 1 - smooth((progress - .65) / .29);
-    if (!rasterTrail) updateVariable(trail, '--trail-opacity', trailOpacity.toFixed(3));
-    if (pulse) pulse.style.opacity = (trailOpacity * .84).toFixed(3);
-    if (trailOpacity === 0) {
-      if (rasterTrail && !touchTrailCleared) rasterTrail.draw([], 0);
-      touchTrailCleared = true;
+    // Only snap when the user has scrolled well past the entire sticky stage (e.g. Skip button or anchor link).
+    if (targetProgress === 1 && scrollTop > start + distance + stageHeight * 0.5) {
+      stopLoop();
+      currentProgress = 1;
+      drawFrame(1);
       return;
     }
-    const subdivisions = compact ? 2 : 3;
-    const total = (slides.length - 1) * subdivisions;
-    const lead = interpolate(2.25, .48, expand);
-    const endSamples = compact ? 3 : 4;
-    const head = Array.from({ length: endSamples }, (_, index) => sample(-lead * (1 - index / endSamples)));
-    const last = slides.length - 1;
-    const tail = Array.from({ length: endSamples }, (_, index) => sample(last + lead * (index + 1) / endSamples));
-    const middle = Array.from({ length: total + 1 }, (_, index) => sample(index / subdivisions));
-    const samples = [...head, ...middle, ...tail];
-    if (pulse) {
-      const { x, y } = sample(interpolate(-lead, last + lead, clamp(progress / .91)));
-      pulse.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-    }
-    if (rasterTrail) {
-      rasterTrail.draw(samples, trailOpacity);
-      if (touchPreviewMode) for (const { slide, index } of touchOrder) {
-        const { x, y, scale, depth, open } = project(index, slide);
-        const width = slide.width * .78;
-        const height = width * (9 / 16);
-        rasterTrail.preview({ image: slide.image!,
-          x: x + (slide.width - width * scale) / 2,
-          y: y + slide.height / 2 + (slide.height * .12 - .13 * height - slide.height / 2) * scale,
-          width: width * scale, height: height * scale, scale, opacity: interpolate(.54 + depth * .46, 1, open) });
-      }
-      touchTrailCleared = false;
-      return;
-    }
-    trailPath.setAttribute('d', curveThrough(samples));
 
-    const nextGradientFrame = Math.round(progress * 24);
-    if (nextGradientFrame === gradientFrame) return;
-    gradientFrame = nextGradientFrame;
-    const anchors = trailStops.map((_, index) => sample(last * index / Math.max(1, trailStops.length - 1))).sort((a, b) => a.y - b.y);
-    const topTip = Math.min(anchors[0]?.y ?? 0, head[0].y);
-    const bottomTip = Math.max(anchors.at(-1)?.y ?? stageHeight, tail[tail.length - 1].y);
-    tips?.[0]?.setAttribute('offset', clamp(topTip / stageHeight).toFixed(3));
-    tips?.[1]?.setAttribute('offset', clamp(bottomTip / stageHeight).toFixed(3));
-    trailStops.forEach((stop, index) => {
-      const anchor = anchors[index];
-      stop.setAttribute('offset', clamp(anchor.y / stageHeight).toFixed(3));
-      stop.setAttribute('stop-opacity', interpolate(.45, 1, anchor.depth).toFixed(3));
-    });
+    if (!rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
   }
 
   function measure() {
@@ -331,7 +321,7 @@ export function startProjectSpiral(world: HTMLElement) {
 
   function syncProfile() {
     const priorEnd = start + distance;
-    const priorProgress = progress;
+    const priorProgress = currentProgress;
     world.toggleAttribute('data-compact-helix', isCompact());
     measure();
     if (world.dataset.helix && priorProgress === 1 && scrollY >= priorEnd && location.hash === '#project-archive') {
@@ -341,14 +331,15 @@ export function startProjectSpiral(world: HTMLElement) {
 
   function onViewportResize() {
     if (Math.abs(innerWidth - stageWidth) <= 1) return;
-    if (progress > 0 && progress < 1) resizePosition ??= { progress, hash: location.hash };
+    if (currentProgress > 0 && currentProgress < 1) resizePosition ??= { progress: currentProgress, hash: location.hash };
     measure();
   }
 
   function syncPreference() {
     if (!preference.matches) {
+      stopLoop();
       delete world.dataset.helix;
-      if (progress > 0 && progress < 1) grid!.scrollIntoView({ behavior: 'instant' });
+      if (currentProgress > 0 && currentProgress < 1) grid!.scrollIntoView({ behavior: 'instant' });
       return;
     }
     // A direct link should stay on the real folders when the enhancement arrives.
@@ -376,17 +367,15 @@ export function startProjectSpiral(world: HTMLElement) {
   syncPreference();
 
   return () => {
+    stopLoop();
     resize.disconnect();
     unsubscribe();
     window.removeEventListener('resize', onViewportResize);
     preference.removeEventListener('change', syncPreference);
     mobile.removeEventListener('change', syncProfile);
     touchLandscape.removeEventListener('change', syncProfile);
-    imageLoads.abort();
-    touchTrail?.remove();
+    trail?.clear();
     for (const caption of captions) caption.style.removeProperty('--folder-caption-opacity');
-    stage.removeAttribute('data-touch-trail');
-    stage.removeAttribute('data-touch-previews');
     delete world.dataset.helix;
     delete world.dataset.compactHelix;
   };
