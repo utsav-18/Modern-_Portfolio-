@@ -18,8 +18,8 @@ function traceCurve(points: Point[], count: number, move: (x: number, y: number)
   for (let index = 0; index < count - 1; index++) {
     const from = points[index];
     const to = points[index + 1];
-    const before = points[index - 1] ?? from;
-    const after = points[index + 2] ?? to;
+    const before = index > 0 ? points[index - 1] : from;
+    const after = index + 2 < count ? points[index + 2] : to;
     curve(from.x + (to.x - before.x) / 6, from.y + (to.y - before.y) / 6,
       to.x - (after.x - from.x) / 6, to.y - (after.y - from.y) / 6, to.x, to.y);
   }
@@ -113,6 +113,7 @@ export function startProjectSpiral(world: HTMLElement) {
   let trailCleared = true;
   let rafId = 0;
   let lastFrameTime = 0;
+  let disposed = false;
   let resizePosition: { progress: number; hash: string } | undefined;
 
   // Pre-allocated scratch structures to avoid per-frame GC allocations during fast scrolling.
@@ -142,12 +143,12 @@ export function startProjectSpiral(world: HTMLElement) {
     const beyondLanding = Math.max(0, remaining - stageHeight * .22);
     const landingOffset = remaining - beyondLanding + beyondLanding / (1 + beyondLanding / (stageHeight * .55));
     const captionAlignment = 1 - smooth((remaining - landingOffset - 3) / (stageHeight * .12));
-    const captionOpacity = (smooth((progress - .83) / .15) * captionAlignment).toFixed(3);
+    const captionOpacity = (smooth((progress - .78) / .14) * captionAlignment).toFixed(3);
     for (let i = 0; i < captions.length; i++) updateVariable(captions[i], '--folder-caption-opacity', captionOpacity);
-    const lightOpacity = (1 - smooth((progress - .7) / .29)).toFixed(3);
+    const lightOpacity = (1 - smooth((progress - .65) / .28)).toFixed(3);
     if (light.style.opacity !== lightOpacity) light.style.opacity = lightOpacity;
 
-    const expand = smooth(progress / .56);
+    const expand = smooth(progress / .54);
     const radius = compact
       ? interpolate(stageWidth * .10, stageWidth * .27, expand)
       : interpolate(79, Math.min(stageWidth * .235, 275), expand);
@@ -158,8 +159,8 @@ export function startProjectSpiral(world: HTMLElement) {
       const angle = index * 1.08 + .2 + expand * 1.55;
       const depth = (1 + Math.cos(angle)) / 2;
       const facing = Math.sin(angle);
-      const open = smooth((progress - .39 - index * .012) / .49);
-      const pack = smooth((progress - .72 - index * .009) / .20);
+      const open = smooth((progress - .36 - index * .011) / .41);
+      const pack = smooth((progress - .66 - index * .009) / .17);
       const scale = interpolate(compact ? .73 : .54, compact ? 1.22 : 1.02, depth);
       const centerX = stageWidth / 2 + facing * radius - slot.width / 2;
       const centerY = stageHeight * .49 + (index - midIndex) * step - slot.height * .43;
@@ -203,7 +204,7 @@ export function startProjectSpiral(world: HTMLElement) {
     }
 
     if (!trail) return;
-    const trailOpacity = 1 - smooth((progress - .65) / .29);
+    const trailOpacity = 1 - smooth((progress - .62) / .28);
     if (pulse) pulse.style.opacity = (trailOpacity * .84).toFixed(3);
     if (trailOpacity === 0) {
       if (!trailCleared) {
@@ -223,7 +224,7 @@ export function startProjectSpiral(world: HTMLElement) {
     for (let i = 0; i < endSamples; i++) sampleInto(last + lead * (i + 1) / endSamples, samplePool[count++]);
 
     if (pulse) {
-      sampleInto(interpolate(-lead, last + lead, clamp(progress / .91)), pulsePoint);
+      sampleInto(interpolate(-lead, last + lead, clamp(progress / .87)), pulsePoint);
       pulse.style.transform = `translate3d(${pulsePoint.x.toFixed(2)}px, ${pulsePoint.y.toFixed(2)}px, 0)`;
     }
     trail.draw(samplePool, count, trailOpacity, !compact);
@@ -258,7 +259,6 @@ export function startProjectSpiral(world: HTMLElement) {
     const compact = isCompact();
     const slides = compact && mobileSlides.length ? mobileSlides : desktopSlides;
     if (needsMeasurement) {
-      stopLoop();
       // Read the settled grid once. During scrolling the sticky stage and the grid are separated only by the remaining runway.
       const stageBox = stage!.getBoundingClientRect();
       const gridBox = grid!.getBoundingClientRect();
@@ -288,8 +288,13 @@ export function startProjectSpiral(world: HTMLElement) {
       const remaining = Math.max(0, start + distance - scrollTop);
       const snapped = remaining <= 1 ? 1 : clamp(1 - remaining / distance);
       targetProgress = snapped;
-      currentProgress = snapped;
-      drawFrame(currentProgress);
+      if (currentProgress === -1 || snapped === 1 || holdPosition !== undefined) {
+        stopLoop();
+        currentProgress = snapped;
+        drawFrame(currentProgress);
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
       return;
     }
     if (!distance || !stageWidth || !stageHeight) return;
@@ -301,8 +306,8 @@ export function startProjectSpiral(world: HTMLElement) {
 
     if (currentProgress === targetProgress && !rafId) return;
 
-    // Only snap when the user has scrolled well past the entire sticky stage (e.g. Skip button or anchor link).
-    if (targetProgress === 1 && scrollTop > start + distance + stageHeight * 0.5) {
+    // Settle immediately once scroll reaches the real grid so the sticky stage never pins above or clips scrolled-past rows.
+    if (nextTarget === 1) {
       stopLoop();
       currentProgress = 1;
       drawFrame(1);
@@ -358,6 +363,10 @@ export function startProjectSpiral(world: HTMLElement) {
   const resize = new ResizeObserver(measure);
   resize.observe(stage);
   resize.observe(grid);
+  resize.observe(document.body);
+  void document.fonts?.ready.then(() => {
+    if (!disposed) measure();
+  });
   const unsubscribe = subscribeToScrollFrame(render);
   window.addEventListener('resize', onViewportResize);
   preference.addEventListener('change', syncPreference);
@@ -367,6 +376,7 @@ export function startProjectSpiral(world: HTMLElement) {
   syncPreference();
 
   return () => {
+    disposed = true;
     stopLoop();
     resize.disconnect();
     unsubscribe();

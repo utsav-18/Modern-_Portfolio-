@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import { ArrowDown } from 'lucide-react';
 import { projects } from '@/lib/data';
 import { focusSection } from '@/lib/navigation';
+import { startProjectSpiral } from '@/lib/project-spiral';
 import type { Project } from '@/types';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { FolderArt } from './ProjectFolder';
@@ -29,37 +30,25 @@ export default function Projects() {
         if (image.closest('.spiral-slide')) void image.decode?.().catch(() => undefined);
       }
     };
-    if (!('IntersectionObserver' in window)) {
+    if (!('ResizeObserver' in window)) {
       loadPreviews();
       return;
     }
     const preference = matchMedia('(prefers-reduced-motion: no-preference)');
-    let requested = false;
-    let inRange = false;
-    let disposed = false;
     let cleanup: (() => void) | undefined;
-    function load() {
-      if (!inRange || requested || !preference.matches || !('ResizeObserver' in window)) return;
-      requested = true;
-      void import('@/lib/project-spiral').then(({ startProjectSpiral }) => {
-        if (!disposed) cleanup = startProjectSpiral(container!);
-      }).catch(() => {
-        delete container!.dataset.helix;
-      });
+    function syncSpiral() {
+      if (preference.matches) {
+        loadPreviews();
+        cleanup ??= startProjectSpiral(container!);
+      } else {
+        cleanup?.();
+        cleanup = undefined;
+      }
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      inRange = true;
-      observer.disconnect();
-      loadPreviews();
-      load();
-    }, { rootMargin: '1500px 0px' });
-    observer.observe(container);
-    preference.addEventListener('change', load);
+    syncSpiral();
+    preference.addEventListener('change', syncSpiral);
     return () => {
-      disposed = true;
-      observer.disconnect();
-      preference.removeEventListener('change', load);
+      preference.removeEventListener('change', syncSpiral);
       cleanup?.();
     };
   }, []);
