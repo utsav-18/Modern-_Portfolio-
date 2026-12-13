@@ -3,8 +3,6 @@ import { GithubIcon, LinkedinIcon } from '@/components/ui/icons';
 import { siteConfig, socials } from '@/lib/data';
 
 const profiles = socials.filter(({ icon }) => icon === 'github' || icon === 'linkedin');
-const portraitSizes = '(max-width: 600px) 90vw, (max-width: 820px) 416px, (max-width: 1100px) 36vw, 424px';
-const portraitSet = (format: 'avif' | 'webp') => [400, 560, 680, 840].map((width) => `/hero-portrait-${width}.${format} ${width}w`).join(', ');
 
 export default function Hero() {
   return (
@@ -31,11 +29,7 @@ export default function Hero() {
 
         <figure className="hero-portrait">
           <div className="hero-photo">
-            <picture>
-              <source type="image/avif" srcSet={portraitSet('avif')} sizes={portraitSizes} />
-              <img src="/hero-portrait-560.webp" srcSet={portraitSet('webp')} sizes={portraitSizes}
-                width="560" height="700" alt={`${siteConfig.name} wearing a violet blazer outdoors`} fetchPriority="high" />
-            </picture>
+            <img src="/New_Profile.jpg" width="2120" height="2120" alt={`${siteConfig.name} wearing a navy blazer outdoors`} fetchPriority="high" />
           </div>
           <figcaption><MapPin size={15} aria-hidden="true" /> Based in {siteConfig.location}</figcaption>
         </figure>

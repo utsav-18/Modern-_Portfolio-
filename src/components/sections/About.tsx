@@ -7,7 +7,7 @@ export default function About() {
     <section className="section about-section" id="about" aria-labelledby="about-title">
       <div className="shell about-layout">
         <figure className="about-portrait" data-reveal="image">
-          <img src="/portrait.webp" alt="Portrait of Utsav Raj" width="560" height="820" loading="lazy" decoding="async" />
+          <img src="/New_Profile.jpg" alt="Portrait of Utsav Raj" width="2120" height="2120" loading="lazy" decoding="async" />
           <figcaption><span>{siteConfig.name}</span><span><MapPin size={14} aria-hidden="true" /> {siteConfig.location}</span></figcaption>
         </figure>
         <div className="about-copy" data-reveal>
