@@ -200,7 +200,3 @@ html[data-boot="ready"] .boot-signal { animation: boot-out .26s var(--ease) both
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .skill-detail { animation: section-in .28s var(--ease) both; }
-}
