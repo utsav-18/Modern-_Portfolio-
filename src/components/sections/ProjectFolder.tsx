@@ -1,24 +1,44 @@
+import { Cloud, Cpu, Sparkles } from 'lucide-react';
 import type { Project } from '@/types';
 
 export function ProjectScreenshot({ path, alt = '', large = false }: { path: string; alt?: string; large?: boolean }) {
-  const srcSet = `${path.replace('.webp', '-320.webp')} 320w, ${path.replace('.webp', '-480.webp')} 480w, ${path.replace('.webp', '-640.webp')} 640w, ${path} 960w`;
   return (
-    <img src={path} srcSet={srcSet}
-      sizes={large ? '(max-width: 760px) 90vw, 800px' : '(max-width: 560px) calc(39vw - 1.25rem), (max-width: 980px) 23vw, 212px'}
-      width="960" height="540" alt={alt} decoding="async" loading={large ? 'eager' : 'lazy'} fetchPriority={large ? 'auto' : 'low'} />
+    <img src={path}
+      width="960" height="540" alt={alt} decoding="async" loading={large ? 'eager' : 'lazy'} fetchPriority={large ? 'high' : 'auto'} />
   );
 }
 
-export function FolderArt({ project }: { project: Project }) {
+function DocumentIcon({ category }: { category: Project['category'] }) {
+  if (category === 'Cloud') return <Cloud size={15} />;
+  if (category === 'AI/ML') return <Sparkles size={15} />;
+  return <Cpu size={15} />;
+}
+
+export function FolderArt({ project, index }: { project: Project; index?: number }) {
   const screenshot = project.screenshots?.[0];
+  const stamp = index !== undefined ? `${String(index + 1).padStart(2, '0')} // ${project.category}` : project.category;
+
   return (
     <span className="folder-art" aria-hidden="true">
       <span className="folder-back" />
       <span className="folder-paper" />
       <span className="folder-sheet">
-        {screenshot ? <ProjectScreenshot path={screenshot} /> : <span className="folder-document">{project.subtitle}</span>}
+        {screenshot ? (
+          <ProjectScreenshot path={screenshot} />
+        ) : (
+          <span className="folder-document">
+            <span className="folder-doc-head">
+              <DocumentIcon category={project.category} />
+              <span>{project.category}</span>
+            </span>
+            <span className="folder-doc-title">{project.subtitle}</span>
+          </span>
+        )}
       </span>
-      <span className="folder-cover"><span className="folder-edge" /></span>
+      <span className="folder-cover">
+        <span className="folder-edge" />
+        <span className="folder-cover-stamp">{stamp}</span>
+      </span>
     </span>
   );
 }
