@@ -13,140 +13,36 @@
 }
 
 .about-section { background: radial-gradient(ellipse at 19% 48%, #191023, transparent 57%); }
-.about-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.18fr); gap: clamp(2rem, 6.5vw, 6rem); align-items: center; }
-.about-stage {
-  --layer-accent: #c6a5ff;
-  position: relative; isolation: isolate; overflow: clip; display: grid; gap: 1rem;
-  width: min(100%, 31.5rem); padding: clamp(1.15rem, 2.7vw, 1.75rem);
-  border: 1px solid color-mix(in srgb, var(--line-bright) 72%, var(--layer-accent)); border-radius: .78rem;
-  background: radial-gradient(ellipse at 50% 28%, color-mix(in srgb, var(--layer-accent) 16%, #221533), #0f0b16 74%);
-  box-shadow: 0 24px 68px #0402078a, inset 0 1px #ffffff12;
-  transition: border-color .45s var(--ease);
+.about-layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.22fr); gap: clamp(2rem, 6.5vw, 6.5rem); align-items: center; }
+.about-card {
+  width: min(100%, 31rem); padding: clamp(1.25rem, 2.8vw, 1.85rem);
+  border: 1px solid var(--line); border-radius: .65rem;
+  background: linear-gradient(160deg, #161120, #100c17 75%);
+  box-shadow: 0 16px 42px #04020766;
 }
-.about-stage[data-active-layer="backend"] { --layer-accent: #9bd9e5; }
-.about-stage[data-active-layer="cloud"] { --layer-accent: #a9e8c8; }
-.about-grid-bg {
-  position: absolute; inset: -25%; z-index: -2; pointer-events: none; opacity: .28;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--layer-accent) 20%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--layer-accent) 20%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 18%, transparent 72%);
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 18%, transparent 72%);
-}
-.about-spotlight {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 35%), color-mix(in srgb, var(--layer-accent) 18%, transparent), transparent 70%);
-  transition: opacity .35s var(--ease);
-}
-.about-stage:hover .about-spotlight { opacity: 1; }
-.about-stage-bar {
+.about-card-head {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;
-  padding-bottom: .72rem; border-bottom: 1px solid #ffffff12;
-  font: .73rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  padding-bottom: .9rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line);
 }
-.about-stage-tag { display: inline-flex; align-items: center; gap: .42rem; color: var(--accent-bright); }
-.about-stage-tag svg { color: var(--layer-accent); transition: color .4s var(--ease); }
-.about-stage-status {
-  display: inline-flex; align-items: center; gap: .42rem; padding: .26rem .56rem;
-  border: 1px solid #ffffff1a; border-radius: 999px; background: #161120cc; color: var(--muted);
+.about-location {
+  display: inline-flex; align-items: center; gap: .32rem;
+  color: var(--muted); font: .76rem/1 var(--mono);
 }
-.about-stage-status i {
-  width: .42rem; height: .42rem; border-radius: 50%;
-  background: var(--layer-accent); box-shadow: 0 0 10px var(--layer-accent);
-  transition: background .4s, box-shadow .4s;
+.about-location svg { color: var(--accent); }
+.about-pillars { list-style: none; display: grid; gap: .85rem; }
+.about-pillars li {
+  display: grid; grid-template-columns: auto 1fr; align-items: start; gap: .85rem;
+  padding: .82rem .92rem; border: 1px solid #ffffff0d; border-radius: .48rem;
+  background: #140f1d;
+  transition: border-color .25s var(--ease), background .25s var(--ease), transform .25s var(--ease);
 }
-.about-orbit-field {
-  position: relative; display: grid; place-items: center; height: 13.4rem;
+.about-pillar-icon {
+  display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: .4rem;
+  border: 1px solid var(--line-bright); background: #1e152b; color: var(--accent);
 }
-.about-aura {
-  position: absolute; width: 12.6rem; height: 12.6rem; border-radius: 50%; pointer-events: none; opacity: .34;
-  background: conic-gradient(from 0deg, transparent 0 210deg, color-mix(in srgb, var(--layer-accent) 65%, transparent) 330deg, transparent 360deg);
-  -webkit-mask: radial-gradient(circle, transparent 42%, #000 44%, #000 98%, transparent 100%);
-  mask: radial-gradient(circle, transparent 42%, #000 44%, #000 98%, transparent 100%);
-}
-.about-ring {
-  position: absolute; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--layer-accent) 32%, transparent); pointer-events: none;
-  transition: border-color .45s var(--ease);
-}
-.about-ring-outer { width: 12.6rem; height: 12.6rem; }
-.about-ring-mid { width: 8.8rem; height: 8.8rem; border-style: dashed; border-color: color-mix(in srgb, var(--layer-accent) 44%, transparent); }
-.about-ring-inner { width: 5.4rem; height: 5.4rem; border-color: color-mix(in srgb, var(--layer-accent) 52%, transparent); }
-.about-orbit-badge {
-  position: absolute; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--layer-accent) 55%, var(--line-bright));
-  background: #191225; color: var(--accent-bright); box-shadow: 0 0 14px color-mix(in srgb, var(--layer-accent) 45%, transparent);
-}
-.about-orbit-badge-a { top: -.85rem; left: 50%; margin-left: -.85rem; }
-.about-orbit-badge-b { bottom: -.85rem; left: 50%; margin-left: -.85rem; width: 1.55rem; height: 1.55rem; }
-.about-node {
-  position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px;
-  border-radius: 50%; background: var(--layer-accent); box-shadow: 0 0 12px var(--layer-accent);
-  transition: background .4s, box-shadow .4s;
-}
-.about-ping {
-  position: absolute; width: 3.7rem; height: 3.7rem; border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--layer-accent) 72%, transparent); pointer-events: none; opacity: 0;
-}
-.about-core {
-  position: relative; display: grid; place-items: center; width: 3.8rem; height: 3.8rem;
-  border-radius: .92rem; border: 1px solid color-mix(in srgb, var(--layer-accent) 68%, var(--line-bright));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--layer-accent) 22%, #241935), #130e1c);
-  color: var(--text);
-  box-shadow: 0 0 32px color-mix(in srgb, var(--layer-accent) 42%, transparent), inset 0 1px #ffffff38;
-  transition: border-color .4s, box-shadow .4s, transform .35s var(--ease);
-}
-.about-telemetry {
-  display: grid; grid-template-columns: auto 1fr; align-items: start; gap: .72rem;
-  padding: .75rem .9rem; border: 1px solid color-mix(in srgb, var(--layer-accent) 40%, var(--line));
-  border-radius: .5rem; background: #140f1de6;
-  transition: border-color .4s var(--ease);
-}
-.about-telemetry-icon {
-  display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border-radius: .38rem;
-  background: color-mix(in srgb, var(--layer-accent) 16%, #1f162d);
-  color: var(--layer-accent); transition: color .4s, background .4s;
-}
-.about-telemetry strong { display: block; font-size: .88rem; color: var(--text); line-height: 1.25; }
-.about-telemetry p { margin-top: .2rem; font-size: .83rem; line-height: 1.42; color: var(--muted); }
-.about-stack-pills { list-style: none; display: grid; gap: .5rem; }
-.about-pill-button {
-  width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem;
-  padding: .58rem .82rem; border: 1px solid var(--line); border-radius: .46rem;
-  background: #151020c7; text-align: left; position: relative; overflow: hidden;
-  transition: transform .28s var(--ease), border-color .28s, background .28s, box-shadow .28s;
-}
-.about-pill-button::before {
-  content: ''; position: absolute; left: 0; top: .42rem; bottom: .42rem; width: 2px; border-radius: 2px;
-  background: var(--layer-accent); transform: scaleY(0); transition: transform .28s var(--ease), background .4s;
-}
-.about-pill-button[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--layer-accent) 62%, var(--line-bright));
-  background: color-mix(in srgb, var(--layer-accent) 9%, #181224);
-  box-shadow: 0 8px 24px #05020a55;
-}
-.about-pill-button[aria-pressed="true"]::before { transform: scaleY(1); }
-.about-pill-icon {
-  display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border-radius: .35rem;
-  background: #231833; border: 1px solid #493862; color: var(--accent);
-  transition: color .3s, border-color .3s, background .3s;
-}
-.about-pill-button[aria-pressed="true"] .about-pill-icon {
-  color: var(--layer-accent);
-  border-color: color-mix(in srgb, var(--layer-accent) 55%, transparent);
-  background: color-mix(in srgb, var(--layer-accent) 16%, #201630);
-}
-.about-pill-copy { display: grid; line-height: 1.24; }
-.about-pill-copy strong { font-size: .87rem; font-weight: 650; color: var(--text); }
-.about-pill-copy small { font: .74rem var(--mono); color: var(--muted); }
-.about-pill-dot {
-  width: .42rem; height: .42rem; border-radius: 50%; background: var(--dim); opacity: .45;
-  transition: background .3s, box-shadow .3s, opacity .3s, transform .3s;
-}
-.about-pill-button[aria-pressed="true"] .about-pill-dot {
-  background: var(--layer-accent); box-shadow: 0 0 10px var(--layer-accent); opacity: 1;
-}
-.about-copy h2 em { position: relative; display: inline-block; text-shadow: 0 0 28px #c6a5ff3d; }
+.about-pillars h3 { font-size: 1rem; letter-spacing: -.015em; color: var(--text); }
+.about-pillars p { margin-top: .25rem; font-size: .86rem; line-height: 1.48; color: var(--muted); }
+.about-copy h2 em { position: relative; display: inline-block; }
 .about-copy h2 em::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -.04em; height: 2px;
   border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-bright), transparent);
@@ -301,11 +197,7 @@
 }
 @media (max-width: 760px) {
   .about-layout { grid-template-columns: minmax(0, 1fr); }
-  .about-stage { grid-row: 2; width: min(100%, 28rem); }
-  .about-orbit-field { height: 11.8rem; }
-  .about-aura, .about-ring-outer { width: 11rem; height: 11rem; }
-  .about-ring-mid { width: 7.7rem; height: 7.7rem; }
-  .about-ring-inner { width: 4.8rem; height: 4.8rem; }
+  .about-card { grid-row: 2; width: 100%; }
   .stack-matrix { grid-template-columns: minmax(0, 1fr); }
   .contact-layout { grid-template-columns: minmax(0, 1fr); }
   .credentials-layout { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
@@ -345,21 +237,9 @@
 .credential-highlight .micro { color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .about-grid-bg { animation: about-grid-drift 18s linear infinite; }
-  .about-aura { animation: about-spin 10s linear infinite; }
-  .about-ring-outer { animation: about-spin 22s linear infinite; }
-  .about-orbit-badge-a { animation: about-spin-reverse 22s linear infinite; }
-  .about-ring-mid { animation: about-spin-reverse 15s linear infinite; }
-  .about-orbit-badge-b { animation: about-spin 15s linear infinite; }
-  .about-ring-inner { animation: about-spin 9s linear infinite; }
-  .about-ping { animation: about-ping 3.4s var(--ease) infinite; }
-  .about-ping-delayed { animation-delay: 1.7s; }
-  .about-core { animation: about-core-breathe 3.8s ease-in-out infinite; }
-  .about-stage.is-revealed .about-stack-pills li {
-    animation: about-pill-in .52s var(--ease) calc(.1s + var(--pill-index, 0) * .09s) backwards;
+  .about-card.is-revealed .about-pillars li {
+    animation: detail-in .5s var(--ease) calc(.1s + var(--pillar-index, 0) * .08s) backwards;
   }
-  .about-pill-button[aria-pressed="true"] .about-pill-dot { animation: about-dot-pulse 2s ease-in-out infinite; }
-  .about-stage-status i { animation: about-dot-pulse 2s ease-in-out infinite; }
   .about-copy.is-revealed .eyebrow { animation: detail-in .45s var(--ease) backwards; }
   .about-copy.is-revealed h2 { animation: detail-in .58s var(--ease) .07s backwards; }
   .about-copy.is-revealed h2 em::after { animation: about-underline-in .75s var(--ease) .28s backwards; }
@@ -383,8 +263,7 @@
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .about-stage:hover .about-core { transform: scale(1.07); }
-  .about-pill-button:hover { transform: translateX(4px); border-color: color-mix(in srgb, var(--layer-accent) 45%, var(--line-bright)); background: #1b1427; }
+  .about-pillars li:hover { border-color: var(--line-bright); background: #191326; transform: translateY(-2px); }
   .education-stamp:hover { border-color: var(--line-bright); background: #191224; transform: translateY(-2px); }
   .stack-tab:hover { transform: translateY(-1px); }
   .stack-card:hover { border-color: var(--line-bright); background: linear-gradient(155deg, #1b1528, #120e1b 75%); }
@@ -393,27 +272,6 @@
 }
 @keyframes about-underline-in {
   from { transform: scaleX(0); }
-}
-@keyframes about-grid-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(28px, 28px, 0); }
-}
-@keyframes about-spin { to { transform: rotate(360deg); } }
-@keyframes about-spin-reverse { to { transform: rotate(-360deg); } }
-@keyframes about-ping {
-  0% { opacity: .65; transform: scale(1); }
-  75%, 100% { opacity: 0; transform: scale(2.9); }
-}
-@keyframes about-core-breathe {
-  0%, 100% { box-shadow: 0 0 24px color-mix(in srgb, var(--layer-accent) 28%, transparent), inset 0 1px #ffffff2e; }
-  50% { box-shadow: 0 0 40px color-mix(in srgb, var(--layer-accent) 52%, transparent), inset 0 1px #ffffff54; }
-}
-@keyframes about-pill-in {
-  from { opacity: 0; transform: translateY(.75rem); }
-}
-@keyframes about-dot-pulse {
-  0%, 100% { opacity: .6; transform: scale(.9); }
-  50% { opacity: 1; transform: scale(1.2); }
 }
 @keyframes stack-card-in { from { opacity: .65; transform: translateY(.65rem); } }
 @keyframes skill-enter { from { opacity: .68; translate: 0 .22rem; } }

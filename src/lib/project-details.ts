@@ -8,8 +8,13 @@ export const projectDetails: Record<string, { brief: string; features: string[] 
     features: ['Appointment booking', 'Google Reviews integration', 'WhatsApp contact', 'Mobile-first accessibility and SEO'],
   },
   'parth-rahi': {
-    brief: 'Help riders see their route and estimate the fare while booking a cab.',
-    features: ['Real-time route display', 'Dynamic fare calculation', 'REST APIs', 'Google Maps integration'],
+    brief: 'Deliver a unified cab, bus seat reservation, and tour & travel booking platform with online payments, instant ticketing, and full admin control.',
+    features: [
+      'Cab booking with Google Maps route display and dynamic fare calculation',
+      'Interactive bus seat selection and tour & travel bookings',
+      'Razorpay payment integration and automated ticket generation',
+      'Comprehensive admin panel for fleet, routes, and booking management',
+    ],
   },
   'aayrah-tech': {
     brief: 'Give workshop attendees one flow for registration and payment.',
@@ -48,7 +53,22 @@ export const projectDetails: Record<string, { brief: string; features: string[] 
     features: ['Computer vision model training', 'Produce quality classification', 'React and Node.js interface'],
   },
   'rehabtrack': {
-    brief: 'Explore computer vision and augmented reality for stroke recovery.',
-    features: ['Computer vision', 'Augmented reality', 'Flutter app'],
+    brief: 'Support stroke rehabilitation with guided movement tracking, patient data logging, and clinician oversight.',
+    features: [
+      'Tracks body movement using pose estimation',
+      'Detects facial expressions via emotion analysis',
+      'Classifies recovery progress',
+      'Stores rehabilitation data with patient details',
+      'Separate doctor app and dashboard',
+    ],
+  },
+  'ascend': {
+    brief: 'Connect hiring, CV screening, job-specific testing, and skill-gap learning in one human-in-the-loop workflow.',
+    features: [
+      '4-agent AI pipeline (CV parsing, market intelligence, gap analysis, learning path)',
+      'Rule-based gap priority scoring and Microsoft Learn course recommendations',
+      'AI-generated job-specific tests with fullscreen and tab-switch proctoring',
+      'Candidate, Employee, HR Admin, and Interviewer portals with AI Copilot',
+    ],
   },
 };

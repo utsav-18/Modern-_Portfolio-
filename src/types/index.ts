@@ -22,6 +22,7 @@ export interface Project {
   techStack: string[];
   category: 'Full Stack' | 'AI/ML' | 'Cloud' | 'IoT' | 'DevOps' | 'Freelance';
   client?: string;
+  award?: string;
   liveStatus?: string;
   githubUrl?: string;
   liveUrl?: string;

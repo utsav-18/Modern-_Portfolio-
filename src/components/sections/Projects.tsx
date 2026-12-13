@@ -1,5 +1,5 @@
 import { useCallback, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Award } from 'lucide-react';
 import { projects } from '@/lib/data';
 import type { Project } from '@/types';
 import { GithubIcon } from '@/components/ui/icons';
@@ -7,8 +7,8 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import { FolderArt } from './ProjectFolder';
 import ProjectWindow, { type FolderOrigin } from './ProjectWindow';
 
-const webProjects = projects.filter((project) => Boolean(project.screenshots?.length));
-const labProjects = projects.filter((project) => !project.screenshots?.length);
+const webProjects = projects.filter((project) => project.category === 'Freelance' || project.category === 'Full Stack');
+const labProjects = projects.filter((project) => project.category === 'AI/ML' || project.category === 'Cloud');
 
 type Filter = 'all' | 'web' | 'lab';
 
@@ -86,6 +86,9 @@ export default function Projects() {
                       <span className="folder-caption">
                         <span className="folder-name">{project.title}</span>
                         <span className="folder-subtitle">{project.subtitle}</span>
+                        {project.award && (
+                          <span className="folder-award"><Award size={12} aria-hidden="true" /> {project.award}</span>
+                        )}
                         <span className="folder-mini-tags">
                           {topTags.map((tag) => <span key={tag}>{tag}</span>)}
                         </span>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Award, X } from 'lucide-react';
 import { projectDetails } from '@/lib/project-details';
 import { ProjectScreenshot } from './ProjectFolder';
 import { GithubIcon } from '@/components/ui/icons';
@@ -130,6 +130,7 @@ export default function ProjectWindow({ project, opener, origin, onClose }: { pr
         <div className="project-window-content">
           <div className="project-window-heading">
             <h2 id={titleId} tabIndex={-1}>{project.title}</h2>
+            {project.award && <p className="project-award"><Award size={15} aria-hidden="true" /> {project.award}</p>}
             {project.liveStatus && <p className="project-status">{project.liveStatus}</p>}
             {(project.liveUrl || project.githubUrl) && (
               <div className="action-row">
