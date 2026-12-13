@@ -147,6 +147,7 @@ export const projects: Project[] = [
     techStack: ['Python', 'Flask', 'HTML', 'CSS', 'JavaScript', 'Razorpay'],
     category: 'Freelance',
     githubUrl: 'https://github.com/utsav-18/Kabaddi-Academy',
+    liveUrl: 'https://kvsacademy.org/',
     screenshots: ['/projects-img/kvs.webp'],
   },
   {
