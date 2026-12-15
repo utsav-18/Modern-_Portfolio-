@@ -75,6 +75,36 @@ export default function App() {
           <Terminal onClose={() => setPanel(null)} />
         </Suspense>
       )}
+      <div className="water-flow-crest" aria-hidden="true">
+        <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="water-wash" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+              <stop offset="52%" stopColor="currentColor" stopOpacity=".24" />
+              <stop offset="86%" stopColor="currentColor" stopOpacity=".42" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 110 Q 120 74 240 110 T 480 110 T 720 110 T 960 110 T 1200 110 T 1440 110 L 1440 20 L 0 20 Z"
+            fill="url(#water-wash)"
+          />
+          <path
+            d="M0 110 Q 120 74 240 110 T 480 110 T 720 110 T 960 110 T 1200 110 T 1440 110"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeOpacity=".68"
+          />
+          <path
+            d="M0 124 Q 120 156 240 124 T 480 124 T 720 124 T 960 124 T 1200 124 T 1440 124"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeOpacity=".34"
+          />
+        </svg>
+      </div>
     </div>
   );
 }

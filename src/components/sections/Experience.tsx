@@ -1,6 +1,27 @@
-﻿import { BadgeCheck, GraduationCap, Trophy } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { Award, BadgeCheck, Briefcase, Cloud, Code2, Cpu, Database, GraduationCap, Layers, Sparkles, Trophy } from 'lucide-react';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { achievements, certifications, education, experiences, latestMilestone } from '@/lib/data';
+
+function achievementMeta(id: string) {
+  switch (id) {
+    case 'microsoft-ai': return { icon: Trophy, metric: '3rd', tag: 'Hackathon Award' };
+    case 'leetcode': return { icon: Code2, metric: '180+', tag: 'DSA Practice' };
+    case 'hackarena': return { icon: Award, tag: 'Zonal Shortlist' };
+    case 'sih-selection': return { icon: Award, tag: 'National Hackathon' };
+    case 'ibm-workshop': return { icon: Sparkles, tag: 'AI Workshop' };
+    case 'ibm-internship': return { icon: Briefcase, tag: 'Internship' };
+    case 'freelance-delivered': return { icon: Layers, tag: 'Client Delivery' };
+    default: return { icon: Cpu, tag: 'Showcase' };
+  }
+}
+
+function certificationIcon(id: string) {
+  if (id === 'azure' || id === 'oci' || id === 'infosys-cloud') return Cloud;
+  if (id === 'nptel-ml') return Sparkles;
+  if (id === 'nptel-dbms') return Database;
+  return Code2;
+}
 
 export default function Experience() {
   return (
@@ -39,22 +60,64 @@ export default function Experience() {
             ))}
           </ol>
         </section>
-        <div className="credentials-layout">
-          <div id="achievements" className="credentials">
-            <h3><Trophy size={23} aria-hidden="true" /> Highlights</h3>
-            <ul>{achievements.map((item) => (
-              <li key={item.id} className={item.highlight ? 'credential-highlight' : undefined} data-reveal>
-                {item.date && <span className="micro">{item.date}</span>}
-                <h4>{item.title}</h4><p>{item.description}</p>
-              </li>
-            ))}</ul>
-          </div>
-          <div id="certifications" className="credentials">
-            <h3><BadgeCheck size={23} aria-hidden="true" /> Credentials</h3>
-            <ul>{certifications.map((item) => (
-              <li key={item.id} data-reveal><span className="micro">{item.issuer}</span><h4>{item.credentialUrl ? <a href={item.credentialUrl}>{item.name}</a> : item.name}</h4></li>
-            ))}</ul>
-          </div>
+
+        <div className="credentials-stack">
+          <section id="achievements" className="credentials-block" aria-labelledby="achievements-title">
+            <div className="credentials-head">
+              <h3 id="achievements-title"><Trophy size={22} aria-hidden="true" /> Highlights</h3>
+              <span className="credentials-count">{String(achievements.length).padStart(2, '0')} milestones</span>
+            </div>
+            <ul className="highlights-grid" data-reveal>
+              {achievements.map((item, index) => {
+                const { icon: Icon, metric, tag } = achievementMeta(item.id);
+                return (
+                  <li
+                    key={item.id}
+                    className={item.highlight ? 'highlight-card highlight-featured' : 'highlight-card'}
+                    style={{ '--item-index': index } as CSSProperties}
+                  >
+                    <div className="highlight-top">
+                      <span className="highlight-icon" aria-hidden="true"><Icon size={18} /></span>
+                      <span className="highlight-tag">{tag}</span>
+                      {item.date && <span className="highlight-date">{item.date}</span>}
+                    </div>
+                    {metric && <span className="highlight-metric">{metric}</span>}
+                    <h4>{item.title}</h4>
+                    <p>{item.description}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section id="certifications" className="credentials-block" aria-labelledby="certifications-title">
+            <div className="credentials-head">
+              <h3 id="certifications-title"><BadgeCheck size={22} aria-hidden="true" /> Credentials</h3>
+              <span className="credentials-count">{String(certifications.length).padStart(2, '0')} verified</span>
+            </div>
+            <ul className="cert-grid" data-reveal>
+              {certifications.map((item, index) => {
+                const Icon = certificationIcon(item.id);
+                const hasTopBadge = item.name.includes('(Top 5%)');
+                const cleanName = hasTopBadge ? item.name.replace(' (Top 5%)', '') : item.name;
+                return (
+                  <li
+                    key={item.id}
+                    className="cert-card"
+                    style={{ '--item-index': index } as CSSProperties}
+                  >
+                    <div className="cert-top">
+                      <span className="cert-icon" aria-hidden="true"><Icon size={17} /></span>
+                      <span className="cert-issuer">{item.issuer}</span>
+                      {hasTopBadge && <span className="cert-distinction">Top 5%</span>}
+                    </div>
+                    <h4>{item.credentialUrl ? <a href={item.credentialUrl}>{cleanName}</a> : cleanName}</h4>
+                    <span className="cert-verified"><BadgeCheck size={13} aria-hidden="true" /> Certified</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </div>
       </div>
     </section>

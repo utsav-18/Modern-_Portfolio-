@@ -39,6 +39,12 @@
       }
     </script>
     <script>
+      try {
+        if (localStorage.getItem('portfolio-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f8f6fc');
+        }
+      } catch { /* Default dark theme still applies when storage is blocked. */ }
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         try {
           if (!localStorage.getItem('portfolio-visited')) {

@@ -1,9 +1,10 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Command, Menu, X } from 'lucide-react';
 import { navLinks, siteConfig } from '@/lib/data';
 import { focusSection } from '@/lib/navigation';
 import { requestScrollFrame, subscribeToScrollFrame } from '@/lib/scroll-frame';
 import Monogram from '@/components/ui/Monogram';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 
 function NavigationLinks({ active, onNavigate }: { active: string; onNavigate?: (href: string) => void }) {
   return navLinks.map(({ label, href }) => (
@@ -86,6 +87,7 @@ export default function Navbar({ onCommand }: { onCommand: () => void }) {
           <NavigationLinks active={active} />
         </ul>
         <div className="nav-controls">
+          <ThemeToggle />
           <button type="button" className="nav-command" onClick={onCommand}
             aria-label="Open command palette" aria-keyshortcuts="Control+K Meta+K">
             <Command size={15} aria-hidden="true" /><span>K</span>
