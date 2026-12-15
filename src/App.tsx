@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import LoadingScreen from '@/components/layout/LoadingScreen';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
