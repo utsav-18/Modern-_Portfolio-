@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState } from 'react';
 
 type Theme = 'dark' | 'light';
 
@@ -23,36 +23,34 @@ function applyTheme(theme: Theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
 }
 
-function buildWaterWaveFrames(cx: number, width: number, height: number) {
-  const steps = 20;
+function buildWaterWaveFrames(width: number, height: number) {
+  const steps = 22;
   const cols = 28;
-  const bx = width ? cx / width : 0.85;
-  const topY = (-height * 0.15).toFixed(1);
+  const topY = (-height * 0.16).toFixed(1);
   const clipFrames: string[] = [];
   const crestFrames: string[] = [];
 
   for (let step = 0; step <= steps; step++) {
     const s = step / steps;
-    const pour = 1 - Math.pow(1 - s, 1.85);
+    const pour = s < 0.5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2;
     const envelope = Math.sin(Math.PI * s);
-    const amp = height * 0.055 * envelope;
-    const base = -height * 0.06 + height * 1.2 * pour;
+    const amp = height * 0.045 * envelope;
+    const base = -height * 0.08 + height * 1.24 * pour;
     const points: string[] = [`0px ${topY}px`];
 
     for (let i = 0; i <= cols; i++) {
       const nx = i / cols;
       const x = (nx * width).toFixed(1);
-      const bulge = height * 0.14 * envelope * Math.exp(-Math.pow((nx - bx) / 0.36, 2));
-      const ripple = Math.sin(nx * Math.PI * 3.4 - s * 8.5) * 0.65 + Math.cos(nx * Math.PI * 6.1 + s * 5.4) * 0.35;
-      const y = (base + bulge + amp * ripple).toFixed(1);
+      const ripple = Math.sin(nx * Math.PI * 3.2 - s * 7.5) * 0.72 + Math.cos(nx * Math.PI * 5.6 + s * 4.8) * 0.28;
+      const y = (base + amp * ripple).toFixed(1);
       points.push(`${x}px ${y}px`);
     }
 
     points.push(`${width.toFixed(1)}px ${topY}px`);
     clipFrames.push(`polygon(${points.join(', ')})`);
 
-    const crestX = (-width * 0.28 * (1 - s)).toFixed(1);
-    const crestY = (base - 110).toFixed(1);
+    const crestX = (-width * 0.26 * (1 - s)).toFixed(1);
+    const crestY = (base - 132).toFixed(1);
     crestFrames.push(`translate3d(${crestX}px, ${crestY}px, 0)`);
   }
 
@@ -73,7 +71,7 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  function toggle(event: MouseEvent<HTMLButtonElement>) {
+  function toggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const doc = document as Document & {
@@ -86,8 +84,6 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
       return;
     }
 
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX ? event.clientX : rect.left + rect.width / 2;
     const width = innerWidth;
     const height = innerHeight;
 
@@ -105,14 +101,14 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
     };
 
     void transition.ready.then(() => {
-      const { clipFrames, crestFrames } = buildWaterWaveFrames(x, width, height);
+      const { clipFrames, crestFrames } = buildWaterWaveFrames(width, height);
       root.animate(
         { clipPath: clipFrames },
-        { duration: 1450, easing: 'linear', pseudoElement: '::view-transition-new(root)' },
+        { duration: 1450, easing: 'linear', fill: 'both', pseudoElement: '::view-transition-new(root)' },
       );
       root.animate(
         { transform: crestFrames },
-        { duration: 1450, easing: 'linear', pseudoElement: '::view-transition-new(water-crest)' },
+        { duration: 1450, easing: 'linear', fill: 'both', pseudoElement: '::view-transition-new(water-crest)' },
       );
     }, cleanup);
 

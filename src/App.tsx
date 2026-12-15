@@ -80,28 +80,28 @@ export default function App() {
           <defs>
             <linearGradient id="water-wash" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
-              <stop offset="52%" stopColor="currentColor" stopOpacity=".24" />
-              <stop offset="86%" stopColor="currentColor" stopOpacity=".42" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+              <stop offset="55%" stopColor="currentColor" stopOpacity=".22" />
+              <stop offset="88%" stopColor="currentColor" stopOpacity=".38" />
+              <stop offset="100%" stopColor="currentColor" stopOpacity=".04" />
             </linearGradient>
           </defs>
           <path
-            d="M0 110 Q 120 74 240 110 T 480 110 T 720 110 T 960 110 T 1200 110 T 1440 110 L 1440 20 L 0 20 Z"
+            d="M0 132 Q 180 96 360 132 T 720 132 T 1080 132 T 1440 132 L 1440 0 L 0 0 Z"
             fill="url(#water-wash)"
           />
           <path
-            d="M0 110 Q 120 74 240 110 T 480 110 T 720 110 T 960 110 T 1200 110 T 1440 110"
+            d="M0 132 Q 180 96 360 132 T 720 132 T 1080 132 T 1440 132"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.5"
-            strokeOpacity=".68"
+            strokeOpacity=".62"
           />
           <path
-            d="M0 124 Q 120 156 240 124 T 480 124 T 720 124 T 960 124 T 1200 124 T 1440 124"
+            d="M0 144 Q 180 176 360 144 T 720 144 T 1080 144 T 1440 144"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.4"
-            strokeOpacity=".34"
+            strokeWidth="1.35"
+            strokeOpacity=".3"
           />
         </svg>
       </div>

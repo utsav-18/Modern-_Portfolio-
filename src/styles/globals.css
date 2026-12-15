@@ -128,9 +128,18 @@ html[data-theme-transition]::view-transition-new(water-crest) {
   animation: none;
   mix-blend-mode: normal;
 }
-html[data-theme-transition]::view-transition-new(root) { z-index: 999; }
+html[data-theme-transition]::view-transition-new(root) {
+  z-index: 999;
+  clip-path: polygon(0 -16%, 100% -16%, 100% -16%, 0 -16%);
+}
 html[data-theme-transition]::view-transition-old(water-crest) { display: none; }
 html[data-theme-transition]::view-transition-group(water-crest) { z-index: 1000; animation: none; }
+html[data-theme-transition]::view-transition-new(water-crest) { transform: translate3d(-26vw, -240px, 0); }
+html[data-theme-transition] .theme-toggle,
+html[data-theme-transition] .theme-toggle * {
+  transition: none !important;
+  animation: none !important;
+}
 
 .water-flow-crest {
   position: fixed; inset: 0 auto auto 0; width: 150vw; height: 220px;
