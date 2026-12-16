@@ -66,9 +66,9 @@
   --display: 'Space Grotesk', 'Segoe UI', sans-serif;
   --body: 'DM Sans', 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', Consolas, monospace;
-  --shell: 81rem;
-  --gutter: clamp(1.25rem, 5.3vw, 5.5rem);
-  --section-space: clamp(4.75rem, 9vw, 9rem);
+  --shell: 108rem;
+  --gutter: clamp(1.25rem, 4.4vw, 5.5rem);
+  --section-space: clamp(4.75rem, 8.5vw, 9rem);
   --ease: cubic-bezier(.22, 1, .36, 1);
   --motion-control: 200ms;
   --motion-folder: 320ms;
@@ -184,6 +184,9 @@ html[data-theme="light"] .water-flow-crest { color: #7c4dff; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: 6.25rem; scroll-behavior: smooth; }
+@media (min-width: 1680px) {
+  html { font-size: clamp(16px, .96vw, 23px); }
+}
 html:has(dialog[open]) { overflow: hidden; }
 body { margin: 0; min-width: 0; background: var(--bg); color: var(--text); font: 1rem/1.62 var(--body); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--accent); color: var(--ink); }

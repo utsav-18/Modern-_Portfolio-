@@ -16,7 +16,7 @@
 html[data-theme="light"] .about-section { background: radial-gradient(ellipse at 19% 48%, #efe7fc, transparent 60%); }
 .about-layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.22fr); gap: clamp(2rem, 6.5vw, 6.5rem); align-items: center; }
 .about-card {
-  width: min(100%, 31rem); padding: clamp(1.25rem, 2.8vw, 1.85rem);
+  width: min(100%, 34rem); padding: clamp(1.25rem, 2.8vw, 1.85rem);
   border: 1px solid var(--line); border-radius: .65rem;
   background: linear-gradient(160deg, var(--card-bg), var(--card-bg-end) 75%);
   box-shadow: var(--card-shadow);
@@ -390,3 +390,9 @@ html[data-theme="light"] .contact-section { background: radial-gradient(ellipse 
   }
 }
 @keyframes timeline-line { from { transform: scaleY(0); } }
+
+@media (min-width: 1760px) {
+  .stack-matrix:not([data-filtered]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
