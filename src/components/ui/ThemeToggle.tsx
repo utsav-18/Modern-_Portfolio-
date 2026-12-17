@@ -1,16 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 type Theme = 'dark' | 'light';
+
+type ViewTransitionLike = {
+  ready: Promise<void>;
+  finished: Promise<void>;
+  skipTransition?: () => void;
+};
 
 const storageKey = 'portfolio-theme';
 const themeColors: Record<Theme, string> = {
   dark: '#09080e',
   light: '#f8f6fc',
 };
+const listeners = new Set<() => void>();
 
-function readInitialTheme(): Theme {
+function readDocumentTheme(): Theme {
   if (typeof document === 'undefined') return 'dark';
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function getServerTheme(): Theme {
+  return 'dark';
 }
 
 function applyTheme(theme: Theme) {
@@ -21,6 +33,20 @@ function applyTheme(theme: Theme) {
     localStorage.setItem(storageKey, theme);
   } catch { /* Storage may be blocked in restricted browsing modes. */ }
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
+  listeners.forEach((listener) => listener());
+}
+
+function subscribeTheme(listener: () => void) {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== storageKey) return;
+    applyTheme(event.newValue === 'light' ? 'light' : 'dark');
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
 }
 
 function buildWaterWaveFrames(width: number, height: number) {
@@ -58,32 +84,24 @@ function buildWaterWaveFrames(width: number, height: number) {
 }
 
 export default function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const [theme, setTheme] = useState<Theme>(readInitialTheme);
-
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== storageKey) return;
-      const next: Theme = event.newValue === 'light' ? 'light' : 'dark';
-      applyTheme(next);
-      setTheme(next);
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  const theme = useSyncExternalStore(subscribeTheme, readDocumentTheme, getServerTheme);
+  const transitionId = useRef(0);
+  const activeTransition = useRef<ViewTransitionLike | null>(null);
 
   function toggle() {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    const next: Theme = readDocumentTheme() === 'dark' ? 'light' : 'dark';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const doc = document as Document & {
-      startViewTransition?: (callback: () => void) => { ready: Promise<void>; finished: Promise<void> };
+      startViewTransition?: (callback: () => void) => ViewTransitionLike;
     };
 
     if (reduced || typeof doc.startViewTransition !== 'function') {
       applyTheme(next);
-      setTheme(next);
       return;
     }
 
+    activeTransition.current?.skipTransition?.();
+    const id = ++transitionId.current;
     const width = innerWidth;
     const height = innerHeight;
 
@@ -91,16 +109,19 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
     root.dataset.themeTransition = '';
     const transition = doc.startViewTransition(() => {
       root.dataset.themeFlow = '';
-      applyTheme(next);
-      setTheme(next);
+      flushSync(() => applyTheme(next));
     });
+    activeTransition.current = transition;
 
     const cleanup = () => {
+      if (transitionId.current !== id) return;
+      activeTransition.current = null;
       delete root.dataset.themeTransition;
       delete root.dataset.themeFlow;
     };
 
     void transition.ready.then(() => {
+      if (transitionId.current !== id) return;
       const { clipFrames, crestFrames } = buildWaterWaveFrames(width, height);
       root.animate(
         { clipPath: clipFrames },

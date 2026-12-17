@@ -264,7 +264,7 @@ p { color: var(--muted); }
   box-shadow: inset 0 2px 6px #04020899, 0 2px 10px #00000024;
   transition: border-color 1s var(--ease), box-shadow 1s var(--ease), background 1.05s var(--ease);
 }
-.theme-toggle[data-state="light"] .theme-toggle-track {
+html[data-theme="light"] .theme-toggle .theme-toggle-track {
   border-color: #cfc1ec;
   background: linear-gradient(135deg, #ebe3fc, #fdf6e9 68%, #fde9c9);
   box-shadow: inset 0 2px 6px #6e3ee814, 0 2px 12px #6e3ee81a;
@@ -275,7 +275,7 @@ p { color: var(--muted); }
   transform: translate3d(0, 6px, 0);
   transition: transform 1.1s var(--ease), color 1s var(--ease);
 }
-.theme-toggle[data-state="light"] .theme-toggle-liquid {
+html[data-theme="light"] .theme-toggle .theme-toggle-liquid {
   color: #60a5fa4d;
   transform: translate3d(-50%, 1px, 0);
 }
@@ -299,7 +299,7 @@ p { color: var(--muted); }
 .theme-toggle-stars i:nth-child(1) { width: 2.5px; height: 2.5px; top: 8px; right: 11px; transition-delay: .12s; }
 .theme-toggle-stars i:nth-child(2) { width: 2px; height: 2px; top: 18px; right: 17px; transition-delay: .24s; }
 .theme-toggle-stars i:nth-child(3) { width: 3px; height: 3px; top: 11px; right: 23px; opacity: .75; transition-delay: .05s; }
-.theme-toggle[data-state="light"] .theme-toggle-stars i {
+html[data-theme="light"] .theme-toggle .theme-toggle-stars i {
   opacity: 0; transform: translateY(-5px) scale(0);
 }
 .theme-toggle-clouds i {
@@ -309,7 +309,7 @@ p { color: var(--muted); }
 }
 .theme-toggle-clouds i:nth-child(1) { width: 12px; height: 4px; top: 10px; left: 9px; transition-delay: .08s; }
 .theme-toggle-clouds i:nth-child(2) { width: 8px; height: 3.5px; bottom: 8px; left: 15px; transition-delay: .2s; }
-.theme-toggle[data-state="light"] .theme-toggle-clouds i {
+html[data-theme="light"] .theme-toggle .theme-toggle-clouds i {
   opacity: .9; transform: translateX(0) scale(1);
 }
 .theme-toggle-thumb {
@@ -325,7 +325,7 @@ p { color: var(--muted); }
     color .85s var(--ease),
     box-shadow 1s var(--ease);
 }
-.theme-toggle[data-state="light"] .theme-toggle-thumb {
+html[data-theme="light"] .theme-toggle .theme-toggle-thumb {
   transform: translate3d(1.425rem, 0, 0);
   background: linear-gradient(145deg, #ffda85, #f59e0b);
   color: #fffdf8;
@@ -336,7 +336,7 @@ p { color: var(--muted); }
   transform-origin: 12px 12px;
   transition: opacity .75s var(--ease), transform 1.1s cubic-bezier(.32, 1.35, .64, 1);
 }
-.theme-toggle[data-state="light"] .celestial-moon {
+html[data-theme="light"] .theme-toggle .celestial-moon {
   opacity: 0; transform: scale(.28) rotate(-95deg);
 }
 .celestial-sun {
@@ -344,7 +344,7 @@ p { color: var(--muted); }
   opacity: 0; transform: scale(.22);
   transition: opacity .75s var(--ease), transform 1.1s cubic-bezier(.32, 1.35, .64, 1);
 }
-.theme-toggle[data-state="light"] .celestial-sun {
+html[data-theme="light"] .theme-toggle .celestial-sun {
   opacity: 1; transform: scale(1);
 }
 .celestial-rays {
@@ -352,7 +352,7 @@ p { color: var(--muted); }
   opacity: 0; transform: scale(.2) rotate(-95deg);
   transition: opacity .75s var(--ease), transform 1.2s cubic-bezier(.32, 1.35, .64, 1);
 }
-.theme-toggle[data-state="light"] .celestial-rays {
+html[data-theme="light"] .theme-toggle .celestial-rays {
   opacity: 1; transform: scale(1) rotate(0deg);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -361,18 +361,18 @@ p { color: var(--muted); }
     box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 26%, transparent);
   }
   .theme-toggle:hover .theme-toggle-thumb { transform: translate3d(0, 0, 0) scale(1.07); }
-  .theme-toggle[data-state="light"]:hover .theme-toggle-thumb { transform: translate3d(1.425rem, 0, 0) scale(1.07); }
-  .theme-toggle[data-state="light"]:hover .celestial-rays { transform: scale(1.06) rotate(22deg); }
-  .theme-toggle:not([data-state="light"]):hover .celestial-moon { transform: scale(1.06) rotate(-10deg); }
+  html[data-theme="light"] .theme-toggle:hover .theme-toggle-thumb { transform: translate3d(1.425rem, 0, 0) scale(1.07); }
+  html[data-theme="light"] .theme-toggle:hover .celestial-rays { transform: scale(1.06) rotate(22deg); }
+  html:not([data-theme="light"]) .theme-toggle:hover .celestial-moon { transform: scale(1.06) rotate(-10deg); }
 }
 .theme-toggle:active .theme-toggle-thumb { transform: translate3d(0, 0, 0) scale(.92); }
-.theme-toggle[data-state="light"]:active .theme-toggle-thumb { transform: translate3d(1.425rem, 0, 0) scale(.92); }
+html[data-theme="light"] .theme-toggle:active .theme-toggle-thumb { transform: translate3d(1.425rem, 0, 0) scale(.92); }
 @media (prefers-reduced-motion: no-preference) {
-  .theme-toggle:not([data-state="light"]) .theme-toggle-stars i {
+  html:not([data-theme="light"]) .theme-toggle .theme-toggle-stars i {
     animation: star-twinkle 3.4s ease-in-out infinite;
   }
-  .theme-toggle:not([data-state="light"]) .theme-toggle-stars i:nth-child(2) { animation-delay: 1.1s; }
-  .theme-toggle:not([data-state="light"]) .theme-toggle-stars i:nth-child(3) { animation-delay: 2.2s; }
+  html:not([data-theme="light"]) .theme-toggle .theme-toggle-stars i:nth-child(2) { animation-delay: 1.1s; }
+  html:not([data-theme="light"]) .theme-toggle .theme-toggle-stars i:nth-child(3) { animation-delay: 2.2s; }
 }
 @keyframes star-twinkle {
   0%, 100% { opacity: .45; }
